@@ -1,0 +1,17 @@
+{
+  "id": "layered-texture-geo",
+  "path": "echarts/layered-texture-geo",
+  "kind": "ECharts",
+  "version": "ECharts 5.6",
+  "title": "多层立体地图 · 点阵贴图",
+  "summary": "通过多层 geo 错位叠放构建立体边缘，叠加蓝色点阵贴图、乡镇标签和区域悬停高亮。",
+  "source": "样式提取自数字打非驾驶舱，乡镇边界使用环保局大屏的本地泸县 GeoJSON",
+  "tags": ["地图", "多层立体", "点阵贴图", "区域高亮"],
+  "aliases": ["驾驶舱地图", "泸县地图", "立体行政区划", "3D 地图", "GeoJSON 地图"],
+  "features": {
+    "type": ["地图"],
+    "shape": ["行政区划", "多层立体"],
+    "style": ["点阵贴图", "发光边界"],
+    "interaction": ["区域悬停"]
+  }
+}

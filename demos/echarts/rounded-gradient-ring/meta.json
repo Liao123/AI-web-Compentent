@@ -1,0 +1,17 @@
+{
+  "id": "rounded-gradient-ring",
+  "path": "echarts/rounded-gradient-ring",
+  "kind": "ECharts",
+  "version": "ECharts 5.6.0",
+  "title": "圆角渐变环形图 · 图例联动",
+  "summary": "圆角扇区之间留缝，悬停图例高亮扇区，点击切换可见分类并更新中心总数。",
+  "source": "改编自大屏求职数据分析，使用模拟数据",
+  "tags": ["环形图", "圆角扇区", "图例联动", "总数联动"],
+  "aliases": ["求职数据分析", "圆角环形图", "分段圆环", "渐变圆环"],
+  "features": {
+    "type": ["环形图"],
+    "shape": ["圆环"],
+    "style": ["渐变填充", "圆角扇区", "扇区留缝"],
+    "interaction": ["图例高亮", "图例滚动", "点击隐藏", "总数联动", "悬停提示"]
+  }
+}

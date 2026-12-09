@@ -1,0 +1,35 @@
+{
+  "summary": "用自定义系列绘制不同高度的扇区和实体侧面。",
+  "path": "echarts/variable-height-3d-pie",
+  "kind": "ECharts",
+  "source": "改编自大屏岗位状态分布，使用模拟数据",
+  "id": "variable-height-3d-pie",
+  "tags": [
+    "3D 饼图",
+    "扇区高低差",
+    "实体渐变",
+    "自定义系列"
+  ],
+  "version": "ECharts 5.6.0",
+  "title": "高低错落 3D 饼图",
+  "features": {
+    "type": [
+      "饼图"
+    ],
+    "shape": [
+      "立体扇区"
+    ],
+    "style": [
+      "渐变填充",
+      "立体",
+      "高低错落"
+    ],
+    "interaction": [
+      "悬停提示"
+    ]
+  },
+  "aliases": [
+    "3D饼图",
+    "扇区高低差"
+  ]
+}

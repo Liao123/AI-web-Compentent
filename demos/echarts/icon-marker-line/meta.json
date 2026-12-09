@@ -1,0 +1,34 @@
+{
+  "id": "icon-marker-line",
+  "path": "echarts/icon-marker-line",
+  "version": "ECharts 5.6.0",
+  "kind": "ECharts",
+  "source": "改编自驾驶舱招聘趋势",
+  "tags": [
+    "折线图",
+    "自定义图标",
+    "渐变面积",
+    "数值标签"
+  ],
+  "title": "图标标记折线",
+  "summary": "用图片替换默认数据点，在线上标注数值。",
+  "features": {
+    "type": [
+      "折线图"
+    ],
+    "shape": [
+      "单折线"
+    ],
+    "style": [
+      "渐变填充",
+      "图标标记",
+      "顶部数值"
+    ],
+    "interaction": [
+      "悬停提示"
+    ]
+  },
+  "aliases": [
+    "图片数据点"
+  ]
+}

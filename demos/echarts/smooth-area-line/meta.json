@@ -1,0 +1,33 @@
+{
+  "id": "smooth-area-line",
+  "path": "echarts/smooth-area-line",
+  "version": "ECharts 5.6.0",
+  "kind": "ECharts",
+  "source": "改编自大屏岗位薪资区间分布",
+  "tags": [
+    "折线图",
+    "平滑曲线",
+    "渐变面积",
+    "百分比"
+  ],
+  "title": "平滑渐变折线",
+  "summary": "平滑曲线、空心圆标记和渐变填充，悬停查看占比。",
+  "features": {
+    "type": [
+      "折线图"
+    ],
+    "shape": [
+      "平滑曲线"
+    ],
+    "style": [
+      "渐变填充",
+      "圆点标记"
+    ],
+    "interaction": [
+      "悬停提示"
+    ]
+  },
+  "aliases": [
+    "平滑面积图"
+  ]
+}

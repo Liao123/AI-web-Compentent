@@ -1,0 +1,17 @@
+{
+  "id": "variable-thickness-ring",
+  "path": "echarts/variable-thickness-ring",
+  "kind": "ECharts",
+  "version": "ECharts 5.6.0",
+  "title": "不等厚环形图 · 外侧引导线",
+  "summary": "各扇区共用内半径，外半径不同。外侧引导线标注占比，底部图例居中，空间不足时可翻页。",
+  "source": "改编自大屏务工地点流向，使用模拟数据",
+  "tags": ["环形图", "不等厚扇区", "百分比引导线", "图例翻页"],
+  "aliases": ["务工地点流向", "宽细不一", "不同外半径", "宽细环形图"],
+  "features": {
+    "type": ["环形图"],
+    "shape": ["圆环", "不等厚扇区"],
+    "style": ["渐变填充", "外侧引导线", "百分比标签"],
+    "interaction": ["图例翻页", "图例高亮", "点击隐藏", "总数联动", "悬停提示"]
+  }
+}

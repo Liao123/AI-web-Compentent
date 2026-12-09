@@ -1,0 +1,35 @@
+{
+  "id": "dual-area-line",
+  "path": "echarts/dual-area-line",
+  "version": "ECharts 5.6.0",
+  "kind": "ECharts",
+  "source": "改编自驾驶舱求职与入职趋势",
+  "tags": [
+    "折线图",
+    "双折线",
+    "图例筛选",
+    "自定义图标"
+  ],
+  "title": "双色渐变双折线图",
+  "summary": "两组数据使用不同图标和渐变填充，可点击图例筛选。",
+  "features": {
+    "type": [
+      "折线图"
+    ],
+    "shape": [
+      "双折线"
+    ],
+    "style": [
+      "渐变填充",
+      "图标标记",
+      "顶部数值"
+    ],
+    "interaction": [
+      "点击隐藏",
+      "悬停提示"
+    ]
+  },
+  "aliases": [
+    "双线对比"
+  ]
+}

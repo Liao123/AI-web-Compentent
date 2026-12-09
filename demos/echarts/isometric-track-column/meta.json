@@ -1,0 +1,36 @@
+{
+  "kind": "ECharts",
+  "version": "ECharts 5.6.0",
+  "id": "isometric-track-column",
+  "summary": "三面立体柱叠在半透明背景轨道上，顶部显示数值。",
+  "tags": [
+    "柱状图",
+    "自定义系列",
+    "立体柱"
+  ],
+  "title": "带背景轨道的立体柱状图",
+  "source": "改编自大屏隐藏/关闭简历原因分析，使用模拟数据",
+  "path": "echarts/isometric-track-column",
+  "features": {
+    "type": [
+      "柱状图"
+    ],
+    "shape": [
+      "立体矩形柱"
+    ],
+    "style": [
+      "渐变填充",
+      "立体",
+      "背景轨道",
+      "顶部数值"
+    ],
+    "interaction": [
+      "悬停提示"
+    ]
+  },
+  "aliases": [
+    "隐藏/关闭简历原因分析",
+    "平顶立体柱",
+    "立体柱带轨道"
+  ]
+}

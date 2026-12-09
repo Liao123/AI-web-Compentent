@@ -1,0 +1,12 @@
+.rounded-ring-demo { display: grid; grid-template-columns: minmax(0, 172px) minmax(0, 182px); gap: clamp(8px, 4%, 28px); place-content: center; height: 100%; padding: 8px; }
+.rounded-ring-demo .ring-plot { position: relative; height: 172px; }
+.rounded-ring-demo .ring-chart { width: 100%; height: 100%; }
+.rounded-ring-demo .ring-total { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; pointer-events: none; }
+.rounded-ring-demo .ring-total strong { font-size: 30px; line-height: 1.2; }
+.rounded-ring-demo .ring-total span { color: #aacbe6; }
+.rounded-ring-demo .ring-legend { display: flex; flex-direction: column; gap: 8px; height: 172px; margin: 0; padding: 0; overflow-y: auto; overscroll-behavior-y: contain; scrollbar-width: thin; scrollbar-color: #338cb9 #08233a; list-style: none; }
+.rounded-ring-demo .ring-legend button { display: grid; grid-template-columns: 8px minmax(0, 1fr) max-content max-content; align-items: center; gap: 8px; width: 100%; height: 28px; padding: 0 8px; color: #b7eaff; text-align: right; white-space: nowrap; background: var(--row-corner) left top / 2px 2px no-repeat, var(--row-background) center / 100% 100% no-repeat; }
+.rounded-ring-demo .ring-legend button[aria-pressed='true']:is(:hover, :focus-visible) { box-shadow: inset 0 0 0 1px #5bd8ff; }
+.rounded-ring-demo .ring-legend button[aria-pressed='false'] { opacity: .45; }
+.rounded-ring-demo .ring-dot { width: 8px; height: 8px; border-radius: 50%; }
+.rounded-ring-demo .ring-name { overflow: hidden; text-overflow: ellipsis; text-align: left; color: #fff; }

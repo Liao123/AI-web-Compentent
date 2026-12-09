@@ -1,0 +1,34 @@
+.bandwidth-gauge { display: grid; place-items: center; height: 100%; }
+.bandwidth-gauge .bandwidth-frame {
+  position: relative;
+  width: min(556px, calc(100% - 24px), 55vh);
+  aspect-ratio: 418 / 200;
+  container-type: inline-size;
+}
+.bandwidth-gauge .bandwidth-dial {
+  position: absolute;
+  left: 50%; top: 50%;
+  width: 65.31%; aspect-ratio: 273 / 227;
+  transform: translate(-50%, -56%);
+  background: var(--dial-image) center / 100% 100% no-repeat;
+}
+.bandwidth-gauge .bandwidth-arc { position: absolute; inset: 0; width: 100%; height: 100%; }
+.bandwidth-gauge .bandwidth-arc circle { fill: none; stroke: #0e5fff38; stroke-width: 15; transition: stroke-dasharray 1.4s ease; }
+.bandwidth-gauge .bandwidth-needle {
+  position: absolute; left: 50%; bottom: 42.73%;
+  height: 40%; width: auto; translate: -50% 0;
+  transform-origin: center bottom; transition: transform 1.4s ease;
+}
+.bandwidth-gauge .bandwidth-tick { position: absolute; color: #6f7c8b; font-size: 2.92cqw; line-height: 1; }
+.bandwidth-gauge .bandwidth-tick.passed { color: #fff; }
+.bandwidth-gauge .bandwidth-tick.active { color: #00f9ff; }
+.bandwidth-gauge .bandwidth-value {
+  position: absolute; left: 50%; top: 57.27%; translate: -50% -50%;
+  width: 33.33%; aspect-ratio: 1; display: grid; place-content: center; text-align: center;
+  background: var(--center-image) center / contain no-repeat;
+}
+.bandwidth-gauge .bandwidth-value strong { color: #fff; font-size: 5.83cqw; line-height: 1.12; }
+.bandwidth-gauge .bandwidth-value span { color: #8693b8; font-size: 2.39cqw; font-weight: 700; }
+@media (prefers-reduced-motion: reduce) {
+  .bandwidth-gauge .bandwidth-needle, .bandwidth-gauge .bandwidth-arc circle { transition: none; }
+}

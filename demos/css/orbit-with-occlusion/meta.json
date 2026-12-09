@@ -1,0 +1,32 @@
+{
+  "summary": "小球绕中心天体运动，根据轨道深度切换层级。",
+  "path": "css/orbit-with-occlusion",
+  "kind": "CSS",
+  "source": "改编自大屏热门工种，使用独立演示样式",
+  "id": "orbit-with-occlusion",
+  "tags": [
+    "星球环绕",
+    "前后遮挡",
+    "文字正向",
+    "悬停暂停"
+  ],
+  "version": "CSS 三角函数与 @property",
+  "title": "带前后遮挡的环绕动画",
+  "features": {
+    "type": [
+      "CSS 动画"
+    ],
+    "shape": [
+      "环绕轨道"
+    ],
+    "style": [
+      "前后遮挡"
+    ],
+    "interaction": [
+      "悬停暂停"
+    ]
+  },
+  "aliases": [
+    "星球环绕"
+  ]
+}

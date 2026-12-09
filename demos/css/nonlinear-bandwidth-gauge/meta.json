@@ -1,0 +1,17 @@
+{
+  "id": "nonlinear-bandwidth-gauge",
+  "path": "css/nonlinear-bandwidth-gauge",
+  "kind": "CSS / SVG",
+  "version": "CSS + SVG",
+  "title": "非线性刻度仪表盘 · 指针动画",
+  "summary": "同一表盘分段显示低值和高值刻度，指针、进度色带和刻度高亮随读数变化。",
+  "source": "提取自泸天化万兆园区的园区带宽监测，使用模拟数据",
+  "tags": ["仪表盘", "非线性刻度", "指针动画", "进度色带"],
+  "aliases": ["园区带宽监测", "带宽仪表盘", "双量程仪表盘", "分段刻度", "蓝紫发光表盘"],
+  "features": {
+    "type": ["仪表盘"],
+    "shape": ["弧形表盘"],
+    "style": ["非线性刻度", "渐变填充", "发光刻度"],
+    "interaction": ["指针动画", "数值联动"]
+  }
+}

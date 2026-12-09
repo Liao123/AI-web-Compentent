@@ -1,0 +1,38 @@
+{
+  "kind": "ECharts",
+  "version": "ECharts 5.6.0",
+  "id": "pyramid-column",
+  "summary": "两个渐变侧面组成尖锥柱，柱高表示次数。",
+  "tags": [
+    "柱状图",
+    "自定义系列",
+    "尖锥柱"
+  ],
+  "title": "双面渐变尖锥柱状图",
+  "source": "改编自大屏企业下架岗位原因分析，使用模拟数据",
+  "path": "echarts/pyramid-column",
+  "features": {
+    "type": [
+      "柱状图"
+    ],
+    "shape": [
+      "尖锥柱"
+    ],
+    "style": [
+      "渐变填充",
+      "立体",
+      "顶部数值"
+    ],
+    "interaction": [
+      "悬停提示"
+    ]
+  },
+  "aliases": [
+    "企业下架岗位原因分析",
+    "三角柱状图",
+    "三角柱",
+    "尖顶",
+    "尖锥",
+    "两侧明暗不同"
+  ]
+}
