@@ -133,7 +133,7 @@ watch([active, tab], async ([entry, mode], _, cleanup) => {
         <h1><a :href="catalogHref">AI 图表案例库</a></h1>
         <nav aria-label="主导航">
           <a :href="catalogHref" :aria-current="!showGuide && !active ? 'page' : undefined">案例目录</a>
-          <a href="?page=ai-guide" :aria-current="showGuide ? 'page' : undefined">AI 使用指南</a>
+          <a href="?page=ai-guide" :aria-current="showGuide ? 'page' : undefined">Chart Reference MCP</a>
         </nav>
       </div>
     </header>

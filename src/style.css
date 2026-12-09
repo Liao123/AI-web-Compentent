@@ -86,10 +86,18 @@ footer { margin-top: 12px; }
 .site-header a { color: inherit; text-decoration: none; }
 .site-header nav { display: flex; gap: 16px; padding: 8px 0; }
 .site-header nav a[aria-current='page'], .site-header a:hover { color: var(--accent); }
-.ai-guide { width: min(900px, calc(100% - 24px)); margin: 24px auto; }
-.ai-guide h2 { margin: 0; }
-.ai-guide section { margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--border); }
-.ai-guide h3 { margin: 0; font-size: 16px; }
-.guide-section-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
-.guide-section-heading button { padding: 6px 12px; color: var(--accent); border: 1px solid var(--border); border-radius: 4px; }
-.ai-guide .guide-prompt { padding: 14px; background: #f5f7fa; border: 1px solid var(--border); border-radius: 4px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.ai-guide { width: min(820px, calc(100% - 24px)); margin: 32px auto; padding: clamp(20px, 4vw, 40px); }
+.ai-guide h2 { margin: 0; font-size: clamp(24px, 4vw, 34px); }
+.ai-guide h3 { margin: 0; font-size: 17px; }
+.ai-guide p, .guide-capabilities dd { color: var(--muted); }
+.ai-guide section { margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--border); }
+.guide-endpoint { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; padding: 12px; background: #f5f7fa; border: 1px solid var(--border); border-radius: 6px; }
+.guide-endpoint code { overflow-wrap: anywhere; }
+.guide-endpoint button { padding: 7px 12px; border-radius: 4px; color: #fff; background: var(--accent); }
+.guide-endpoint button:hover { background: #194582; }
+.guide-link { display: inline-block; margin-top: 10px; color: var(--accent); }
+.guide-capabilities { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 12px; }
+.guide-capabilities > div { padding: 14px; border: 1px solid var(--border); border-radius: 6px; }
+.guide-capabilities dt { font-weight: 650; }
+.guide-capabilities dd { margin: 4px 0 0; }
+.guide-example { margin-bottom: 0; }
