@@ -1,0 +1,9 @@
+{
+  "name": "ai-chart-catalog-mcp",
+  "main": "mcp/worker.mjs",
+  "compatibility_date": "2026-12-09",
+  "workers_dev": true,
+  "vars": {
+    "CATALOG_SITE": "https://liao123.github.io/AI-web-Compentent/"
+  }
+}
