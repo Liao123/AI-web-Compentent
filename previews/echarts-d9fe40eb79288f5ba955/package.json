@@ -1,0 +1,8 @@
+{
+  "name": "@chart-reference/echarts-d9fe40eb79288f5ba955",
+  "version": "1.0.0",
+  "private": true,
+  "dependencies": {
+    "echarts": "5.4.3"
+  }
+}

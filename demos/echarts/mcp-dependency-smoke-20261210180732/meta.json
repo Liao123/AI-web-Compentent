@@ -1,0 +1,18 @@
+{
+  "title": "Temporary dependency test",
+  "summary": "Automatic publication validation",
+  "version": "5.4.3",
+  "source": "MCP smoke test",
+  "tags": [
+    "smoke-test"
+  ],
+  "features": {
+    "type": [
+      "Smoke test"
+    ]
+  },
+  "id": "mcp-dependency-smoke-20261210180732",
+  "path": "echarts/mcp-dependency-smoke-20261210180732",
+  "previewProfile": "echarts-d9fe40eb79288f5ba955",
+  "kind": "ECharts"
+}
