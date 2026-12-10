@@ -1,9 +1,13 @@
 <script setup lang="ts">
-import { ref } from 'vue';
+import { onMounted, ref } from 'vue';
 
-const endpoint = 'http://124.223.3.25/api/mcp';
+const endpoint = 'https://charts.tiaobatu.online/api/mcp';
 const setupGuide = new URL('mcp.txt', location.href).href;
 const copyStatus = ref('');
+
+onMounted(() => {
+  if (location.hash === '#contribute') document.getElementById('contribute')?.scrollIntoView();
+});
 
 async function copyEndpoint() {
   try {
@@ -50,6 +54,12 @@ async function copyEndpoint() {
         <div><dt>查看实现参考</dt><dd>获取案例缩略图和源码入口，参考当前设计稿所需的部分。</dd></div>
       </dl>
       <p class="guide-example">接入后试一句「查一下尖锥柱怎么画」。</p>
+    </section>
+    <section id="contribute">
+      <h3>投稿案例</h3>
+      <p>欢迎分享能说明一个图表特性的案例，例如尖锥柱的两个侧面或可翻页的图例。请准备简洁的演示数据、特性说明、源码和来源。</p>
+      <p>现在可以通过 GitHub 提交 PR。案例审核合并后会自动发布到网站，并可通过 MCP 搜索。MCP 直接投稿暂未开放。</p>
+      <a class="guide-link" href="https://github.com/Liao123/AI-web-Compentent#readme">查看案例格式并前往 GitHub</a>
     </section>
   </article>
 </template>

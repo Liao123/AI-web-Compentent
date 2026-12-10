@@ -3,14 +3,16 @@
 Add a remote MCP server to your AI client using Streamable HTTP.
 
 - Configuration name: chart-reference
-- Tencent Cloud endpoint (HTTP): http://124.223.3.25/api/mcp
+- Endpoint (HTTPS): https://charts.tiaobatu.online/api/mcp
 
 For Codex CLI:
 
-    codex mcp add chart-reference --url http://124.223.3.25/api/mcp
+    codex mcp add chart-reference --url https://charts.tiaobatu.online/api/mcp
     codex mcp list
 
 Use search_cases with feature="尖锥柱", then get_case with id="pyramid-column". Compare the relevant feature in the thumbnail against the design and inspect its implementation. Use the current design for layout, colors, proportions, and data.
 
 If the client cannot connect to the MCP endpoint, use the website to search and inspect cases:
-http://124.223.3.25/
+https://charts.tiaobatu.online/
+
+To contribute a case, see https://charts.tiaobatu.online/?page=ai-guide#contribute . Submit a GitHub pull request for review. Direct MCP submissions are not yet open.
