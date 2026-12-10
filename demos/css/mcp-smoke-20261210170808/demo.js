@@ -1,0 +1,1 @@
+export default function mount(host) { host.textContent = "MCP smoke test"; }
