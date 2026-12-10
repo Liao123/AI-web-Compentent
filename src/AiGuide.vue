@@ -60,7 +60,7 @@ async function copyEndpoint() {
       <p>欢迎分享能说明一个图表特性的案例，例如尖锥柱的两个侧面或可翻页的图例。请准备简洁的演示数据、特性说明、源码和来源。</p>
       <p>向站点维护者领取投稿令牌后，在 MCP 客户端为上面的地址配置 <code>Authorization: Bearer &lt;投稿令牌&gt;</code>，重新连接即可使用 <code>submit_case</code>。</p>
       <p class="guide-example">把案例代码交给 AI，然后说「用 chart-reference 投稿这个案例」。</p>
-      <p>投稿时可选择已收录的预览环境，例如 ECharts 5 或 ECharts 6。MCP 投稿校验通过后会直接提交到 main。自动部署成功后，网站和 MCP 都能查到新案例。也可以通过 GitHub PR 投稿。</p>
+      <p>投稿时可以填写 npm 依赖的精确版本。系统自动准备预览环境，构建通过后提交到 main。自动部署成功后，网站和 MCP 都能查到新案例。也可以通过 GitHub PR 投稿。</p>
       <a class="guide-link" href="https://github.com/Liao123/AI-web-Compentent#readme">查看案例格式并前往 GitHub</a>
     </section>
   </article>

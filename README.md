@@ -25,7 +25,7 @@ npm run search -- 滚动图例 总数联动
 
 案例源码继续从 `echarts` 或 `echarts/core` 导入。构建按案例所属环境解析依赖，未在环境中声明的 npm 包会导致构建失败。详情页通过 iframe 加载预览。站点和 MCP 的 `dependencies` 来自环境实际声明的版本。
 
-新增版本或插件组合时，在 `previews/` 新建 workspace，声明精确版本，更新锁文件，并添加一个使用该环境的案例。构建成功并发布索引后，该环境即可用于 MCP 投稿。
+投稿可填写 `dependencies`，例如 `{"echarts":"5.4.3"}`。系统根据依赖组合生成或复用 workspace，由 GitHub Actions 更新锁文件、安装依赖并检查构建。
 
 ## 只读 MCP
 
@@ -34,11 +34,11 @@ npm run search -- 滚动图例 总数联动
 ## 腾讯云自动发布与 MCP 投稿规划
 
 1. GitHub Actions 监听 `main` 的 `push` 事件，构建后使用 `TENCENT_DEPLOY_KEY` 通过 SSH 发布站点和案例索引，并验证站点、索引和 MCP 查询。MCP 服务从同机站点读取新版索引。修改 MCP 服务程序时单独部署并重启 `chart-reference`。
-2. 增加需要身份验证的 MCP 投稿工具。同事的 AI 准备案例文件和特性元数据，服务端校验后通过 GitHub API 提交到 main，返回提交链接并触发自动部署。
+2. 增加需要身份验证的 MCP 投稿工具。同事的 AI 准备案例文件和特性元数据，服务端创建投稿分支并返回构建链接。GitHub Actions 构建通过后把投稿推进到 main 并部署。
 3. 构建时从案例元数据汇总筛选项和 `catalog.json`。已有维度里的新特性值随案例发布自动出现，新增筛选维度和同义词归并由维护者配置。删除案例也走 PR，发布后站点和 MCP 读取新版索引。
 
 ### 启用案例投稿
 
 腾讯云配置有效的 HTTPS 后，将 `PUBLIC_ORIGIN` 设为站点的 HTTPS 地址，保留 `CATALOG_SITE` 指向同机的静态站。通过 `chart-reference` 的 systemd 环境配置设置 `MCP_SUBMISSION_TOKEN` 和 `MCP_GITHUB_TOKEN`。GitHub 凭据仅授权本仓库，授予 Contents 的读写权限。投稿者只需要在 MCP 客户端配置投稿令牌，通过 `Authorization: Bearer <令牌>` 连接 `/api/mcp`。
 
-`submit_case` 接收案例元数据、`demo.js` 内容和可选的 `style.css` 内容。JavaScript 默认导出 `mount(host)` 并返回清理函数，可用 `import './style.css'` 引用样式。支持选择已收录的 `previewProfile`，省略时使用 `css` 或 `echarts-5`。适用于无需额外资源文件的案例。工具返回 GitHub 提交链接。案例校验通过即提交到 `main`，部署成功后可在网站和 MCP 查询。投稿者应先确认源码、依赖和标签。
+`submit_case` 接收案例元数据、`demo.js` 内容和可选的 `style.css` 内容。JavaScript 默认导出 `mount(host)` 并返回清理函数，可用 `import './style.css'` 引用样式。支持选择已收录的 `previewProfile`，省略时使用 `css` 或 `echarts-5`。适用于无需额外资源文件的案例。工具返回投稿提交和构建链接。构建通过后自动提交到 `main`，部署成功后可在网站和 MCP 查询。投稿者应先确认源码、依赖和标签。

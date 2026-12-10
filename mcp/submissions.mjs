@@ -1,4 +1,4 @@
-import { timingSafeEqual } from 'node:crypto';
+import { createHash, timingSafeEqual } from 'node:crypto';
 import { z } from 'zod';
 import { groups } from '../scripts/catalog.mjs';
 
@@ -14,6 +14,7 @@ export const submissionSchema = z.object({
   summary: z.string().trim().min(1).max(500),
   version: label,
   previewProfile: label.optional().describe("预览环境。省略时使用 css 或 echarts-5，可参考同类案例返回的 previewProfile。"),
+  dependencies: z.record(z.string().regex(/^(?:@[a-z0-9][a-z0-9._-]*\/)?[a-z0-9][a-z0-9._-]*$/), z.string().max(60).regex(/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/)).refine(value => Object.keys(value).length <= 12).optional().describe("npm 依赖与精确版本，例如 { echarts: '5.4.3' }"),
   source: z.string().trim().min(1).max(500),
   tags: labels,
   features,
@@ -30,11 +31,21 @@ export function canSubmit(request, config) {
 }
 
 export async function submitCase(input, githubToken, entries, fetcher = fetch) {
-  const { id, category, javascript, css, previewProfile = category === 'css' ? 'css' : 'echarts-5', ...info } = submissionSchema.parse(input);
+  const { id, category, javascript, css, previewProfile: requestedProfile, dependencies, ...info } = submissionSchema.parse(input);
   if (entries.some(entry => entry.id === id)) throw new Error('案例 ID 已存在，请换一个。');
-  const matchingProfile = entries.find(entry => entry.previewProfile === previewProfile && entry.path.startsWith(`${category}/`));
   const defaultProfile = category === 'css' ? 'css' : 'echarts-5';
-  if (!matchingProfile && previewProfile !== defaultProfile) throw new Error('当前目录没有该类型对应的预览环境。');
+  let previewProfile = requestedProfile ?? defaultProfile;
+  let manifest;
+  if (dependencies) {
+    if (requestedProfile) throw new Error('dependencies 和 previewProfile 请只填一项。');
+    const sorted = Object.fromEntries(Object.entries(dependencies).sort(([a], [b]) => a.localeCompare(b, 'en')));
+    if (category === 'echarts' && !Object.hasOwn(sorted, 'echarts')) throw new Error('请填写 echarts 的精确版本。');
+    const signature = JSON.stringify(sorted);
+    previewProfile = `${category}-${createHash('sha256').update(signature).digest('hex').slice(0, 20)}`;
+    manifest = { name: `@chart-reference/${previewProfile}`, version: '1.0.0', private: true, dependencies: sorted };
+  } else if (previewProfile !== defaultProfile && !entries.some(entry => entry.previewProfile === previewProfile && entry.path.startsWith(`${category}/`))) {
+    throw new Error('当前目录没有该类型对应的预览环境。');
+  }
   const path = `${category}/${id}`;
   const metadata = { ...info, id, path, previewProfile, kind: category === 'echarts' ? 'ECharts' : 'CSS' };
   const files = { 'meta.json': JSON.stringify(metadata, null, 2) + '\n', 'demo.js': javascript };
@@ -59,18 +70,24 @@ export async function submitCase(input, githubToken, entries, fetcher = fetch) {
   if (existing.tree.some(entry => /^demos\/[^/]+\/[^/]+$/.test(entry.path) && entry.path.endsWith(`/${id}`))) {
     throw new Error('案例 ID 已存在，请换一个。');
   }
+  const changes = Object.entries(files).map(([name, content]) => ({ path: `demos/${path}/${name}`, mode: '100644', type: 'blob', content }));
+  const manifestPath = `previews/${previewProfile}/package.json`;
+  if (manifest && !existing.tree.some(entry => entry.path === manifestPath)) {
+    changes.push({ path: manifestPath, mode: '100644', type: 'blob', content: JSON.stringify(manifest, null, 2) + '\n' });
+  }
   const tree = await call('/git/trees', 'POST', {
     base_tree: commit.tree.sha,
-    tree: Object.entries(files).map(([name, content]) => ({ path: `demos/${path}/${name}`, mode: '100644', type: 'blob', content })),
+    tree: changes,
   });
   const proposed = await call('/git/commits', 'POST', {
     message: `Add chart case ${id}`, tree: tree.sha, parents: [base.object.sha],
   });
-  // A concurrent push must never be overwritten.
-  await call('/git/refs/heads/main', 'PATCH', { sha: proposed.sha, force: false });
+  const branch = `case-submissions/${id}-${proposed.sha.slice(0, 12)}`;
+  await call('/git/refs', 'POST', { ref: `refs/heads/${branch}`, sha: proposed.sha });
   return {
     id,
     commitUrl: `https://github.com/Liao123/AI-web-Compentent/commit/${proposed.sha}`,
-    status: 'committed',
+    status: 'queued',
+    workflowUrl: `https://github.com/Liao123/AI-web-Compentent/actions/workflows/tencent.yml?query=branch%3A${encodeURIComponent(branch)}`,
   };
 }

@@ -9,8 +9,11 @@ export function catalogPlugin() {
       const files = [];
       for await (const file of glob('demos/*/*/meta.json')) files.push(file);
       const entries = [];
+      const ids = new Set();
       for (const file of files.sort()) {
         const entry = JSON.parse((await readFile(file, 'utf8')).replace(/^\uFEFF/, ''));
+        if (ids.has(entry.id)) this.error(`Duplicate case ID: ${entry.id}`);
+        ids.add(entry.id);
         const directory = new URL(`../demos/${entry.path}/`, import.meta.url);
         let thumbnail = null;
         try {

@@ -2,7 +2,7 @@ name: Deploy to Tencent Cloud
 
 on:
   push:
-    branches: [main]
+    branches: [main, "case-submissions/**"]
   workflow_dispatch:
 
 permissions:
@@ -10,19 +10,69 @@ permissions:
 
 concurrency:
   group: tencent-production
-  cancel-in-progress: false
+  queue: max
 
 jobs:
-  deploy:
+  build:
     runs-on: ubuntu-latest
+    outputs:
+      base: ${{ steps.submission.outputs.base }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
-          cache: npm
-      - run: npm ci
+      - name: Prepare submission on current main
+        id: submission
+        if: startsWith(github.ref, 'refs/heads/case-submissions/')
+        run: |
+          set -eu
+          git switch --detach origin/main
+          echo "base=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          git cherry-pick --no-commit "$GITHUB_SHA"
+          npm install --package-lock-only --ignore-scripts
+      - run: npm ci --ignore-scripts
       - run: npm run build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: chart-release
+          path: |
+            dist/
+            package-lock.json
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        if: startsWith(github.ref, 'refs/heads/case-submissions/')
+        with:
+          fetch-depth: 0
+      - uses: actions/download-artifact@v4
+        with:
+          name: chart-release
+          path: release
+      - name: Promote validated submission
+        if: startsWith(github.ref, 'refs/heads/case-submissions/')
+        env:
+          VALIDATED_BASE: ${{ needs.build.outputs.base }}
+        run: |
+          set -eu
+          git fetch origin main
+          test "$(git rev-parse origin/main)" = "$VALIDATED_BASE"
+          git switch --detach "$VALIDATED_BASE"
+          git cherry-pick --no-commit "$GITHUB_SHA"
+          cp release/package-lock.json package-lock.json
+          git add -- package-lock.json
+          if ! git diff --cached --quiet; then
+            git -c user.name='Chart Reference' -c user.email='actions@users.noreply.github.com' commit -m 'Publish validated chart case'
+          fi
+          git push origin HEAD:refs/heads/main
       - name: Publish site and case index
         env:
           TENCENT_DEPLOY_KEY: ${{ secrets.TENCENT_DEPLOY_KEY }}
@@ -34,14 +84,14 @@ jobs:
           printf '%s\n' '124.223.3.25 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIB19AM6z84nFyYCdTfbehiMZ2/1ENy7BDa+ZriwaQXD9' > "$RUNNER_TEMP/tencent-hosts"
           export RSYNC_RSH="ssh -i $RUNNER_TEMP/tencent-key -o IdentitiesOnly=yes -o BatchMode=yes -o ConnectTimeout=15 -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$RUNNER_TEMP/tencent-hosts"
           destination=chartdeploy@124.223.3.25:/var/www/chart-reference/
-          rsync -rlt --delay-updates --chmod=D755,F644 --exclude=/index.html dist/ "$destination"
-          rsync -lt --chmod=F644 dist/index.html "$destination"
+          rsync -rlt --delay-updates --chmod=D755,F644 --exclude=/index.html release/dist/ "$destination"
+          rsync -lt --chmod=F644 release/dist/index.html "$destination"
       - name: Verify public site and MCP
         run: |
           set -eu
           site=http://124.223.3.25
-          curl -fsS --max-time 15 "$site/?release=$GITHUB_SHA" | cmp dist/index.html -
-          curl -fsS --max-time 15 "$site/catalog.json?release=$GITHUB_SHA" | cmp dist/catalog.json -
+          curl -fsS --max-time 15 "$site/?release=$GITHUB_SHA" | cmp release/dist/index.html -
+          curl -fsS --max-time 15 "$site/catalog.json?release=$GITHUB_SHA" | cmp release/dist/catalog.json -
           curl -fsS --max-time 15 "$site/api/mcp" \
             -H 'Content-Type: application/json' -H 'Accept: application/json, text/event-stream' \
             --data '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"search_cases","arguments":{"feature":"尖锥柱"}}}' \
