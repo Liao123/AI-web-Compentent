@@ -6,7 +6,7 @@ import { searchCatalog } from '../scripts/catalog.mjs';
 const text = value => ({ type: 'text', text: JSON.stringify(value) });
 const readOnly = { readOnlyHint: true, openWorldHint: true };
 
-function createServer(site) {
+function createServer(site, encodeImage) {
   const server = new McpServer({ name: 'ai-chart-catalog', version: '0.1.0' });
   async function loadEntries() {
     const response = await fetch(new URL('catalog.json', site), { signal: AbortSignal.timeout(8000) });
@@ -46,7 +46,7 @@ function createServer(site) {
         if (image.ok && image.headers.get('content-type')?.startsWith('image/png')) {
           const bytes = new Uint8Array(await image.arrayBuffer());
           if (bytes.length <= 512 * 1024) {
-            content.push({ type: 'image', mimeType: 'image/png', data: bytes.toBase64() });
+            content.push({ type: 'image', mimeType: 'image/png', data: encodeImage(bytes) });
           }
         }
       } catch {
@@ -58,16 +58,20 @@ function createServer(site) {
   return server;
 }
 
+export async function handleMcp(request, site, endpointPath, encodeImage) {
+  if (new URL(request.url).pathname !== endpointPath) return new Response('Not found', { status: 404 });
+  const server = createServer(site, encodeImage);
+  const transport = new WebStandardStreamableHTTPServerTransport({ enableJsonResponse: true });
+  try {
+    await server.connect(transport);
+    return await transport.handleRequest(request);
+  } finally {
+    await server.close();
+  }
+}
+
 export default {
-  async fetch(request, env) {
-    if (new URL(request.url).pathname !== '/mcp') return new Response('Not found', { status: 404 });
-    const server = createServer(env.CATALOG_SITE);
-    const transport = new WebStandardStreamableHTTPServerTransport({ enableJsonResponse: true });
-    try {
-      await server.connect(transport);
-      return await transport.handleRequest(request);
-    } finally {
-      await server.close();
-    }
+  fetch(request, env) {
+    return handleMcp(request, env.CATALOG_SITE, '/mcp', bytes => bytes.toBase64());
   },
 };
