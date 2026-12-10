@@ -3,10 +3,12 @@ import { WebStandardStreamableHTTPServerTransport } from '@modelcontextprotocol/
 import { z } from 'zod';
 import { searchCatalog } from '../scripts/catalog.mjs';
 
+import { canSubmit, submissionSchema, submitCase } from './submissions.mjs';
+
 const text = value => ({ type: 'text', text: JSON.stringify(value) });
 const readOnly = { readOnlyHint: true, openWorldHint: true };
 
-function createServer(site, encodeImage, publicSite) {
+function createServer(site, encodeImage, publicSite, submission) {
   const server = new McpServer({ name: 'ai-chart-catalog', version: '0.1.0' });
   async function loadEntries() {
     const response = await fetch(new URL('catalog.json', site), { signal: AbortSignal.timeout(8000) });
@@ -55,12 +57,26 @@ function createServer(site, encodeImage, publicSite) {
     }
     return { content };
   });
+  if (submission) {
+    server.registerTool('submit_case', {
+      description: '提交单个图表特性案例，创建待审核的 GitHub 草稿 PR。demo.js 默认导出 mount(host)，可选样式通过 import "./style.css" 引用。',
+      inputSchema: submissionSchema,
+      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
+    }, async input => {
+      try {
+        const result = await submitCase(input, submission.githubToken, await loadEntries());
+        return { content: [text(result)] };
+      } catch (error) {
+        return { isError: true, content: [text({ message: error.message })] };
+      }
+    });
+  }
   return server;
 }
 
-export async function handleMcp(request, site, endpointPath, encodeImage, publicSite = site) {
+export async function handleMcp(request, site, endpointPath, encodeImage, publicSite = site, submission) {
   if (new URL(request.url).pathname !== endpointPath) return new Response('Not found', { status: 404 });
-  const server = createServer(site, encodeImage, publicSite);
+  const server = createServer(site, encodeImage, publicSite, canSubmit(request, submission) ? submission : undefined);
   const transport = new WebStandardStreamableHTTPServerTransport({ enableJsonResponse: true });
   try {
     await server.connect(transport);
