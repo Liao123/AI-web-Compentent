@@ -181,7 +181,7 @@ watch([active, tab], async ([entry, mode], _, cleanup) => {
         <div class="tabs" aria-label="案例内容"><button v-for="mode in ['预览', '源码']" :key="mode" :aria-pressed="tab === mode" @click="tab = mode">{{ mode }}</button></div>
         <div v-if="tab === '预览'" style="position: relative">
           <div ref="host" class="preview"></div>
-          <div v-if="previewStatus" role="status" style="position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none">{{ previewStatus }}</div>
+          <div v-if="previewStatus" role="status" style="position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; color: #fff">{{ previewStatus }}</div>
         </div>
         <p v-if="error" role="alert">{{ error }}</p>
         <p v-if="loadingSource" role="status">正在加载源码…</p>
