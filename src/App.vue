@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue';
 import AiGuide from './AiGuide.vue';
+import ProjectIntro from './ProjectIntro.vue';
 import { getFacets, groups, searchCatalog } from '../scripts/catalog.mjs';
 
 type Entry = { id: string; title: string; kind: string; tags: string[]; summary: string; version: string; source: string; path: string };
@@ -32,7 +33,9 @@ function reset() {
 }
 const thumbnails = import.meta.glob<string>('../demos/*/*/thumbnail.png', { eager: true, import: 'default', query: '?url' });
 const capture = new URLSearchParams(location.search).get('capture');
-const showGuide = new URLSearchParams(location.search).get('page') === 'ai-guide';
+const page = new URLSearchParams(location.search).get('page');
+const showGuide = page === 'ai-guide';
+const showProjectIntro = page === 'project-intro';
 const selected = ref<string | null>(capture || readDemoId());
 const catalogHref = location.pathname;
 const tab = ref('预览');
@@ -132,12 +135,14 @@ watch([active, tab], async ([entry, mode], _, cleanup) => {
       <div class="site-header">
         <h1><a :href="catalogHref">AI 图表案例库</a></h1>
         <nav aria-label="主导航">
-          <a :href="catalogHref" :aria-current="!showGuide && !active ? 'page' : undefined">案例目录</a>
+          <a :href="catalogHref" :aria-current="!showGuide && !showProjectIntro && !active ? 'page' : undefined">案例目录</a>
           <a href="?page=ai-guide" :aria-current="showGuide ? 'page' : undefined">Chart Reference MCP</a>
+          <a href="?page=project-intro" :aria-current="showProjectIntro ? 'page' : undefined">项目介绍</a>
         </nav>
       </div>
     </header>
     <AiGuide v-if="showGuide" />
+    <ProjectIntro v-else-if="showProjectIntro" />
     <template v-else>
     <section v-if="!active" class="catalog-filters" aria-label="按特性筛选">
       <div class="filter-toolbar">
