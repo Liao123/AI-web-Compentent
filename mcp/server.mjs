@@ -59,7 +59,7 @@ function createServer(site, encodeImage, publicSite, submission) {
   });
   if (submission) {
     server.registerTool('submit_case', {
-      description: '提交单个图表特性案例，创建待审核的 GitHub 草稿 PR。demo.js 默认导出 mount(host)，可选样式通过 import "./style.css" 引用。',
+      description: '提交单个图表特性案例，校验通过后直接提交到 main 并触发自动部署。demo.js 默认导出 mount(host)，可选样式通过 import "./style.css" 引用。',
       inputSchema: submissionSchema,
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
     }, async input => {

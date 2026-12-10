@@ -15,4 +15,4 @@ Use search_cases with feature="尖锥柱", then get_case with id="pyramid-column
 If the client cannot connect to the MCP endpoint, use the website to search and inspect cases:
 https://charts.tiaobatu.online/
 
-To contribute a case, see https://charts.tiaobatu.online/?page=ai-guide#contribute . Ask the site maintainer for a submission token and configure the Authorization: Bearer <submission token> header for this endpoint. Reconnect and call submit_case to open a draft GitHub pull request for review. You can also submit a pull request directly on GitHub.
+To contribute a case, see https://charts.tiaobatu.online/?page=ai-guide#contribute . Ask the site maintainer for a submission token and configure the Authorization: Bearer <submission token> header for this endpoint. Reconnect and call submit_case to commit a validated case to main and trigger deployment. You can also submit a pull request directly on GitHub.

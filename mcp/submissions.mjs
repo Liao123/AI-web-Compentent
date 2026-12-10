@@ -1,4 +1,4 @@
-import { randomUUID, timingSafeEqual } from 'node:crypto';
+import { timingSafeEqual } from 'node:crypto';
 import { z } from 'zod';
 import { groups } from '../scripts/catalog.mjs';
 
@@ -35,7 +35,6 @@ export async function submitCase(input, githubToken, entries, fetcher = fetch) {
   const metadata = { ...info, id, path, kind: category === 'echarts' ? 'ECharts' : 'CSS' };
   const files = { 'meta.json': JSON.stringify(metadata, null, 2) + '\n', 'demo.js': javascript };
   if (css) files['style.css'] = css;
-  const branch = `case-submissions/${id}-${randomUUID()}`;
   const api = 'https://api.github.com/repos/Liao123/AI-web-Compentent';
 
   async function call(endpoint, method = 'GET', body) {
@@ -63,15 +62,11 @@ export async function submitCase(input, githubToken, entries, fetcher = fetch) {
   const proposed = await call('/git/commits', 'POST', {
     message: `Add chart case ${id}`, tree: tree.sha, parents: [base.object.sha],
   });
-  await call('/git/refs', 'POST', { ref: `refs/heads/${branch}`, sha: proposed.sha });
-  try {
-    const pull = await call('/pulls', 'POST', {
-      title: `新增图表案例 ${id}`, head: branch, base: 'main', draft: true,
-      body: `通过 Chart Reference MCP 投稿。请审核 \`demos/${path}/\` 下的案例元数据与源码。`,
-    });
-    return { id, pullRequestUrl: pull.html_url };
-  } catch (error) {
-    // A lost response may mean GitHub created the PR. Preserve its branch for review.
-    throw new Error(`${error.message}。投稿分支 ${branch} 已保留，可在 GitHub 检查 PR 状态。`);
-  }
+  // A concurrent push must never be overwritten.
+  await call('/git/refs/heads/main', 'PATCH', { sha: proposed.sha, force: false });
+  return {
+    id,
+    commitUrl: `https://github.com/Liao123/AI-web-Compentent/commit/${proposed.sha}`,
+    status: 'committed',
+  };
 }
