@@ -1,1 +1,0 @@
-import {init,version} from 'echarts'; export default function mount(host) { if(version !== '5.4.3') throw Error('Unexpected version'); const chart=init(host); chart.setOption({xAxis:{type:'category',data:['A','B']},yAxis:{},series:[{type:'bar',data:[2,4]}]}); return () => chart.dispose(); }
