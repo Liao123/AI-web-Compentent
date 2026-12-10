@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue';
 
-const endpoint = 'https://ai-chart-catalog-mcp.charts-demo.workers.dev/mcp';
+const endpoint = 'https://ai-web-compentent.vercel.app/api/mcp';
 const setupGuide = new URL('mcp.txt', location.href).href;
 const copyStatus = ref('');
 

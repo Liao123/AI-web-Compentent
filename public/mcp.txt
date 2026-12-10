@@ -3,11 +3,11 @@
 Add a remote MCP server to your AI client using Streamable HTTP.
 
 - Configuration name: chart-reference
-- Endpoint: https://ai-chart-catalog-mcp.charts-demo.workers.dev/mcp
+- Endpoint: https://ai-web-compentent.vercel.app/api/mcp
 
 For Codex CLI:
 
-    codex mcp add chart-reference --url https://ai-chart-catalog-mcp.charts-demo.workers.dev/mcp
+    codex mcp add chart-reference --url https://ai-web-compentent.vercel.app/api/mcp
     codex mcp list
 
 Use search_cases with feature="尖锥柱", then get_case with id="pyramid-column". Compare the relevant feature in the thumbnail against the design and inspect its implementation. Use the current design for layout, colors, proportions, and data.
