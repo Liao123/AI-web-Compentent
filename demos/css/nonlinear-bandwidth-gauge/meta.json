@@ -1,4 +1,5 @@
 {
+  "previewProfile": "css",
   "id": "nonlinear-bandwidth-gauge",
   "path": "css/nonlinear-bandwidth-gauge",
   "kind": "CSS / SVG",

@@ -1,4 +1,5 @@
 {
+  "previewProfile": "echarts-5",
   "id": "layered-texture-geo",
   "path": "echarts/layered-texture-geo",
   "kind": "ECharts",

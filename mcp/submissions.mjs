@@ -13,6 +13,7 @@ export const submissionSchema = z.object({
   title: label,
   summary: z.string().trim().min(1).max(500),
   version: label,
+  previewProfile: label.optional().describe("预览环境。省略时使用 css 或 echarts-5，可参考同类案例返回的 previewProfile。"),
   source: z.string().trim().min(1).max(500),
   tags: labels,
   features,
@@ -29,10 +30,13 @@ export function canSubmit(request, config) {
 }
 
 export async function submitCase(input, githubToken, entries, fetcher = fetch) {
-  const { id, category, javascript, css, ...info } = submissionSchema.parse(input);
+  const { id, category, javascript, css, previewProfile = category === 'css' ? 'css' : 'echarts-5', ...info } = submissionSchema.parse(input);
   if (entries.some(entry => entry.id === id)) throw new Error('案例 ID 已存在，请换一个。');
+  const matchingProfile = entries.find(entry => entry.previewProfile === previewProfile && entry.path.startsWith(`${category}/`));
+  const defaultProfile = category === 'css' ? 'css' : 'echarts-5';
+  if (!matchingProfile && previewProfile !== defaultProfile) throw new Error('当前目录没有该类型对应的预览环境。');
   const path = `${category}/${id}`;
-  const metadata = { ...info, id, path, kind: category === 'echarts' ? 'ECharts' : 'CSS' };
+  const metadata = { ...info, id, path, previewProfile, kind: category === 'echarts' ? 'ECharts' : 'CSS' };
   const files = { 'meta.json': JSON.stringify(metadata, null, 2) + '\n', 'demo.js': javascript };
   if (css) files['style.css'] = css;
   const api = 'https://api.github.com/repos/Liao123/AI-web-Compentent';

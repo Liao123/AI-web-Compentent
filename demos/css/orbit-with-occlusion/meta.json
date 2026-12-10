@@ -1,4 +1,5 @@
 {
+  "previewProfile": "css",
   "summary": "小球绕中心天体运动，根据轨道深度切换层级。",
   "path": "css/orbit-with-occlusion",
   "kind": "CSS",

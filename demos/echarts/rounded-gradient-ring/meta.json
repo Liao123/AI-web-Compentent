@@ -1,4 +1,5 @@
 {
+  "previewProfile": "echarts-5",
   "id": "rounded-gradient-ring",
   "path": "echarts/rounded-gradient-ring",
   "kind": "ECharts",

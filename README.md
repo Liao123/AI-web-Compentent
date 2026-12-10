@@ -13,6 +13,20 @@ npm run search -- 滚动图例 总数联动
 
 跨项目查询使用 `$chart-example-search`。仓库中的 `skills/chart-example-search/` 是 Skill 源文件。移动仓库时同步更新用户级 Skill 里的检索脚本路径。
 
+## 多版本预览
+
+使用 Node.js 24 和 npm workspaces。`previews/` 下每个包定义一组精确的运行依赖，根目录 `package-lock.json` 锁定安装结果。案例在 `meta.json` 里通过 `previewProfile` 选择环境。
+
+| 环境 | 依赖 |
+| --- | --- |
+| `css` | 浏览器原生 CSS / SVG |
+| `echarts-5` | ECharts 5.6.0 |
+| `echarts-6` | ECharts 6.0.0 |
+
+案例源码继续从 `echarts` 或 `echarts/core` 导入。构建按案例所属环境解析依赖，未在环境中声明的 npm 包会导致构建失败。详情页通过 iframe 加载预览。站点和 MCP 的 `dependencies` 来自环境实际声明的版本。
+
+新增版本或插件组合时，在 `previews/` 新建 workspace，声明精确版本，更新锁文件，并添加一个使用该环境的案例。构建成功并发布索引后，该环境即可用于 MCP 投稿。
+
 ## 只读 MCP
 
 构建时生成 `dist/catalog.json` 和 `dist/case-media/`。腾讯云由 Nginx 提供静态文件，由 `api/self-host.mjs` 提供 `/api/mcp`。客户端使用 Streamable HTTP 连接。`search_cases` 检索案例，`get_case` 返回案例详情和符合大小限制的 PNG 缩略图。
@@ -27,4 +41,4 @@ npm run search -- 滚动图例 总数联动
 
 腾讯云配置有效的 HTTPS 后，将 `PUBLIC_ORIGIN` 设为站点的 HTTPS 地址，保留 `CATALOG_SITE` 指向同机的静态站。通过 `chart-reference` 的 systemd 环境配置设置 `MCP_SUBMISSION_TOKEN` 和 `MCP_GITHUB_TOKEN`。GitHub 凭据仅授权本仓库，授予 Contents 的读写权限。投稿者只需要在 MCP 客户端配置投稿令牌，通过 `Authorization: Bearer <令牌>` 连接 `/api/mcp`。
 
-`submit_case` 接收案例元数据、`demo.js` 内容和可选的 `style.css` 内容。JavaScript 默认导出 `mount(host)` 并返回清理函数，可用 `import './style.css'` 引用样式。首版适用于无需额外资源文件的案例。工具返回 GitHub 提交链接。案例校验通过即提交到 `main`，部署成功后可在网站和 MCP 查询。投稿者应先确认源码、依赖和标签。
+`submit_case` 接收案例元数据、`demo.js` 内容和可选的 `style.css` 内容。JavaScript 默认导出 `mount(host)` 并返回清理函数，可用 `import './style.css'` 引用样式。支持选择已收录的 `previewProfile`，省略时使用 `css` 或 `echarts-5`。适用于无需额外资源文件的案例。工具返回 GitHub 提交链接。案例校验通过即提交到 `main`，部署成功后可在网站和 MCP 查询。投稿者应先确认源码、依赖和标签。

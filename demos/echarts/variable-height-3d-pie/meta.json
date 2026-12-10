@@ -1,4 +1,5 @@
 {
+  "previewProfile": "echarts-5",
   "summary": "用自定义系列绘制不同高度的扇区和实体侧面。",
   "path": "echarts/variable-height-3d-pie",
   "kind": "ECharts",

@@ -1,3 +1,4 @@
+import { previewDependencies, previewProfile } from './preview-profiles.mjs';
 import { glob, readFile } from 'node:fs/promises';
 import { getFacets } from './catalog.mjs';
 
@@ -19,7 +20,9 @@ export function catalogPlugin() {
         } catch (error) {
           if (error.code !== 'ENOENT') throw error;
         }
-        entries.push({ ...entry, thumbnail, detail: `?demo=${encodeURIComponent(entry.id)}` });
+        const profile = previewProfile(entry);
+        const manifest = JSON.parse(await readFile(new URL(`../previews/${profile}/package.json`, import.meta.url), 'utf8'));
+        entries.push({ ...entry, previewProfile: profile, dependencies: previewDependencies(manifest), thumbnail, detail: `?demo=${encodeURIComponent(entry.id)}` });
       }
       this.emitFile({ type: 'asset', fileName: 'catalog.json', source: JSON.stringify({ entries, facets: getFacets(entries) }) });
     },

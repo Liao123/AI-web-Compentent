@@ -23,8 +23,8 @@ function createServer(site, encodeImage, publicSite, submission) {
   }, async ({ feature, limit }) => {
     const entries = await loadEntries();
     const matches = searchCatalog(entries, feature).slice(0, limit);
-    return { content: [text(matches.map(({ id, title, summary, features, detail }) => ({
-      id, title, summary, features, detailUrl: new URL(detail, publicSite).href,
+    return { content: [text(matches.map(({ id, title, summary, features, previewProfile, dependencies, detail }) => ({
+      id, title, summary, features, previewProfile, dependencies, detailUrl: new URL(detail, publicSite).href,
     })))] };
   });
 

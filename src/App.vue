@@ -3,11 +3,17 @@ import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue';
 import AiGuide from './AiGuide.vue';
 import { getFacets, groups, searchCatalog } from '../scripts/catalog.mjs';
 
-type Entry = { id: string; title: string; kind: string; tags: string[]; summary: string; version: string; source: string; path: string };
+type Entry = { id: string; title: string; kind: string; tags: string[]; summary: string; version: string; source: string; path: string; previewProfile?: string };
 type Preview = (host: HTMLElement, setStatus?: (message: string) => void) => () => void;
 const metadata = import.meta.glob<Entry>('../demos/*/*/meta.json', { eager: true, import: 'default' });
 const modules = import.meta.glob<Preview>('../demos/*/*/demo.js', { import: 'default' });
 const sources = import.meta.glob<string>('../demos/*/*/{demo.js,*.css}', { query: '?raw', import: 'default' });
+const profiles = import.meta.glob<{ dependencies: Record<string, string> }>('../previews/*/package.json', { eager: true, import: 'default' });
+function runtimeLabel(entry: Entry) {
+  const profile = entry.previewProfile ?? (entry.path.startsWith('css/') ? 'css' : 'echarts-5');
+  const dependencies = profiles[`../previews/${profile}/package.json`]?.dependencies ?? {};
+  return Object.entries(dependencies).map(([name, spec]) => `${name === 'echarts' ? 'ECharts' : name} ${spec.replace(/^npm:.*@/, '')}`).join(' · ') || entry.version;
+}
 const entries = Object.values(metadata);
 const query = ref('');
 const facets = getFacets(entries);
@@ -31,10 +37,12 @@ function reset() {
   query.value = '';
 }
 const thumbnails = import.meta.glob<string>('../demos/*/*/thumbnail.png', { eager: true, import: 'default', query: '?url' });
-const capture = new URLSearchParams(location.search).get('capture');
+const params = new URLSearchParams(location.search);
+const capture = params.get('capture');
+const embedded = params.get('preview');
 const page = new URLSearchParams(location.search).get('page');
 const showGuide = page === 'ai-guide';
-const selected = ref<string | null>(capture || readDemoId());
+const selected = ref<string | null>(capture || embedded || readDemoId());
 const catalogHref = location.pathname;
 const tab = ref('预览');
 const host = ref<HTMLElement>();
@@ -86,12 +94,12 @@ function returnToCatalog(event: MouseEvent) {
 
 const previousScrollRestoration = history.scrollRestoration;
 onMounted(() => {
-  if (capture) return;
+  if (capture || embedded) return;
   history.scrollRestoration = 'manual';
   window.addEventListener('popstate', syncLocation);
 });
 onUnmounted(() => {
-  if (capture) return;
+  if (capture || embedded) return;
   history.scrollRestoration = previousScrollRestoration;
   window.removeEventListener('popstate', syncLocation);
 });
@@ -118,6 +126,7 @@ watch([active, tab], async ([entry, mode], _, cleanup) => {
     }
     return;
   }
+  if (!capture && !embedded) return;
   if (entry.id === 'layered-texture-geo') previewStatus.value = '正在加载地图组件…';
   try {
     const mount = await modules[`../demos/${entry.path}/demo.js`]();
@@ -135,7 +144,7 @@ watch([active, tab], async ([entry, mode], _, cleanup) => {
 </script>
 
 <template>
-  <main v-if="capture" class="capture"><div v-if="active" ref="host" class="preview"></div><p v-if="error" role="alert">{{ error }}</p></main>
+  <main v-if="capture || embedded" :class="embedded ? 'embedded-preview' : 'capture'"><div v-if="active" ref="host" class="preview"></div><p v-if="previewStatus" class="embedded-status" role="status">{{ previewStatus }}</p><p v-if="error" class="embedded-status" role="alert">{{ error }}</p></main>
   <main v-else>
     <header>
       <div class="site-header">
@@ -178,11 +187,10 @@ watch([active, tab], async ([entry, mode], _, cleanup) => {
     <div v-else class="workspace case-detail" :class="{ 'case-detail-map': active?.id === 'layered-texture-geo' }">
       <a class="back" :href="catalogHref" @click="returnToCatalog">← 返回案例目录</a>
       <article v-if="active">
-        <div class="details"><div class="meta">{{ active.version }}</div><h2>{{ active.title }}</h2><p class="summary">{{ active.summary }}</p><div class="tags"><span v-for="tag in active.tags" :key="tag">{{ tag }}</span></div></div>
+        <div class="details"><div class="meta">{{ runtimeLabel(active) }}</div><h2>{{ active.title }}</h2><p class="summary">{{ active.summary }}</p><div class="tags"><span v-for="tag in active.tags" :key="tag">{{ tag }}</span></div></div>
         <div class="tabs" aria-label="案例内容"><button v-for="mode in ['预览', '源码']" :key="mode" :aria-pressed="tab === mode" @click="tab = mode">{{ mode }}</button></div>
         <div v-if="tab === '预览'" style="position: relative">
-          <div ref="host" class="preview"></div>
-          <div v-if="previewStatus" role="status" style="position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; color: #fff">{{ previewStatus }}</div>
+          <iframe :key="active.id" class="preview preview-frame" :title="active.title" :src="`?preview=${encodeURIComponent(active.id)}`"></iframe>
         </div>
         <p v-if="error" role="alert">{{ error }}</p>
         <p v-if="loadingSource" role="status">正在加载源码…</p>

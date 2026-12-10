@@ -1,0 +1,8 @@
+{
+  "name": "@chart-reference/echarts-6",
+  "private": true,
+  "version": "1.0.0",
+  "dependencies": {
+    "echarts": "npm:echarts@6.0.0"
+  }
+}

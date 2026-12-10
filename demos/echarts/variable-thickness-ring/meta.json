@@ -1,4 +1,5 @@
 {
+  "previewProfile": "echarts-5",
   "id": "variable-thickness-ring",
   "path": "echarts/variable-thickness-ring",
   "kind": "ECharts",

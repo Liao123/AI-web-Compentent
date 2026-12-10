@@ -1,0 +1,12 @@
+{
+  "id": "echarts6-matrix-heatmap",
+  "path": "echarts/echarts6-matrix-heatmap",
+  "previewProfile": "echarts-6",
+  "kind": "ECharts",
+  "title": "矩阵坐标系热力图",
+  "summary": "使用 ECharts 6 的 matrix 坐标系绘制分类数据热力图。",
+  "version": "ECharts 6.0.0",
+  "source": "Chart Reference",
+  "tags": ["矩阵", "热力图"],
+  "features": { "type": ["热力图"], "shape": ["矩阵"] }
+}
