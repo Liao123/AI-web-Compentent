@@ -1,13 +1,25 @@
 <script setup lang="ts">
 import { ref } from 'vue';
 
-const endpoint = 'https://ai-web-compentent.vercel.app/api/mcp';
+const endpoint = 'http://124.223.3.25/api/mcp';
 const setupGuide = new URL('mcp.txt', location.href).href;
 const copyStatus = ref('');
 
 async function copyEndpoint() {
   try {
-    await navigator.clipboard.writeText(endpoint);
+    if (navigator.clipboard) {
+      await navigator.clipboard.writeText(endpoint);
+    } else {
+      const field = document.createElement("textarea");
+      field.value = endpoint;
+      document.body.append(field);
+      try {
+        field.select();
+        if (!document.execCommand("copy")) throw new Error("Copy unavailable");
+      } finally {
+        field.remove();
+      }
+    }
     copyStatus.value = '地址已复制';
   } catch {
     copyStatus.value = '请选中地址手动复制';

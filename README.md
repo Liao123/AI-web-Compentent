@@ -15,14 +15,10 @@ npm run search -- 滚动图例 总数联动
 
 ## 只读 MCP
 
-构建时生成 `dist/catalog.json` 和 `dist/case-media/`，由 GitHub Pages 随网站发布。Worker 从 `CATALOG_SITE` 读取索引，提供 `search_cases` 和 `get_case`。详情工具在缩略图可用且不超过 512 KiB 时返回 PNG 图片，同时提供案例详情和源码链接。
+构建时生成 `dist/catalog.json` 和 `dist/case-media/`。腾讯云由 Nginx 提供静态文件，由 `api/self-host.mjs` 提供 `/api/mcp`。客户端使用 Streamable HTTP 连接。`search_cases` 检索案例，`get_case` 返回案例详情和符合大小限制的 PNG 缩略图。
 
-使用 Node.js 22 或更新版本。先运行 `npm run build`，再启动静态预览和本地 Worker，各占一个终端。
+## 腾讯云自动发布与 MCP 投稿规划
 
-```sh
-npm run build
-npx vite preview --host 127.0.0.1 --port 4199 --strictPort
-npm run mcp:dev -- --port 8791 --var CATALOG_SITE:http://127.0.0.1:4199/
-```
-
-本地客户端用 Streamable HTTP 连接 `http://127.0.0.1:8791/mcp`。上线时先推送 `main` 并确认 Pages 发布了 `catalog.json`，再运行 `npx wrangler login` 和 `npm run mcp:deploy`。远程客户端使用部署结果中的 Worker 地址，路径为 `/mcp`。
+1. GitHub Actions 监听 `main` 的 `push` 事件，构建后使用 `TENCENT_DEPLOY_KEY` 通过 SSH 发布站点和案例索引，并验证站点、索引和 MCP 查询。MCP 服务从同机站点读取新版索引。修改 MCP 服务程序时单独部署并重启 `chart-reference`。
+2. 增加需要身份验证的 MCP 投稿工具。同事的 AI 准备案例文件和特性元数据，服务端校验后通过 GitHub API 从投稿分支创建 PR，返回审核链接。你审核合并后由同一条发布流程上线。
+3. 构建时从案例元数据汇总筛选项和 `catalog.json`。已有维度里的新特性值随案例发布自动出现，新增筛选维度和同义词归并在审核时决定。删除案例也走 PR，发布后站点和 MCP 读取新版索引。

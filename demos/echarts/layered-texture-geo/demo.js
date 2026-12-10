@@ -8,10 +8,26 @@ import labelBackground from './selectBg.png';
 use([GeoComponent, CanvasRenderer]);
 
 const map = 'layered-texture-geo-luxian';
-const boundaryData = fetch(boundary).then(response => {
+async function loadBoundary(signal, onProgress) {
+  const response = await fetch(boundary, { signal });
   if (!response.ok) throw new Error('GeoJSON unavailable');
-  return response.json();
-});
+  if (!response.body) return response.json();
+
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder();
+  const parts = [];
+  let received = 0;
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    received += value.byteLength;
+    parts.push(decoder.decode(value, { stream: true }));
+    onProgress(Math.min(99, Math.floor(received / __MAP_BOUNDARY_BYTES__ * 100)));
+  }
+  parts.push(decoder.decode());
+  return JSON.parse(parts.join(''));
+}
+
 function getMapAspect(geojson) {
   let west = Infinity;
   let east = -Infinity;
@@ -37,7 +53,15 @@ const layers = [
   { areaColor: '#14659f', borderColor: '#91d0fc' },
 ];
 
-export default function mount(host) {
+export default function mount(host, setStatus = () => {}) {
+  const controller = new AbortController();
+  setStatus('正在下载地图边界… 0%');
+  const boundaryData = loadBoundary(controller.signal, percent => {
+    setStatus(`正在下载地图边界… ${percent}%`);
+  }).then(geojson => {
+    setStatus('正在准备地图纹理…');
+    return geojson;
+  });
   const panel = document.createElement('div');
   panel.style.cssText = 'width: 100%; height: 100%';
   host.append(panel);
@@ -95,16 +119,21 @@ export default function mount(host) {
 
   const observer = new ResizeObserver(render);
   observer.observe(panel);
-  Promise.all([boundaryData, textureReady]).then(([geojson]) => {
+  Promise.all([boundaryData, textureReady]).then(async ([geojson]) => {
+    if (chart.isDisposed()) return;
+    setStatus('正在绘制地图…');
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
     if (chart.isDisposed()) return;
     registerMap(map, geojson);
     mapAspect = getMapAspect(geojson);
     render();
+    setStatus('');
   }).catch(() => {
-    if (!chart.isDisposed()) panel.textContent = '地图边界加载失败。';
+    if (!chart.isDisposed()) setStatus('地图加载失败，请重新打开案例重试。');
   });
 
   return () => {
+    controller.abort();
     observer.disconnect();
     chart.dispose();
     panel.remove();

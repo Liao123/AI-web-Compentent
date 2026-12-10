@@ -1,5 +1,5 @@
 import { Buffer } from 'node:buffer';
-import { handleMcp } from '../mcp/worker.mjs';
+import { handleMcp } from '../mcp/server.mjs';
 
 export default {
   fetch(request) {

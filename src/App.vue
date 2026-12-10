@@ -1,11 +1,10 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue';
 import AiGuide from './AiGuide.vue';
-import ProjectIntro from './ProjectIntro.vue';
 import { getFacets, groups, searchCatalog } from '../scripts/catalog.mjs';
 
 type Entry = { id: string; title: string; kind: string; tags: string[]; summary: string; version: string; source: string; path: string };
-type Preview = (host: HTMLElement) => () => void;
+type Preview = (host: HTMLElement, setStatus?: (message: string) => void) => () => void;
 const metadata = import.meta.glob<Entry>('../demos/*/*/meta.json', { eager: true, import: 'default' });
 const modules = import.meta.glob<Preview>('../demos/*/*/demo.js', { import: 'default' });
 const sources = import.meta.glob<string>('../demos/*/*/{demo.js,*.css}', { query: '?raw', import: 'default' });
@@ -35,12 +34,12 @@ const thumbnails = import.meta.glob<string>('../demos/*/*/thumbnail.png', { eage
 const capture = new URLSearchParams(location.search).get('capture');
 const page = new URLSearchParams(location.search).get('page');
 const showGuide = page === 'ai-guide';
-const showProjectIntro = page === 'project-intro';
 const selected = ref<string | null>(capture || readDemoId());
 const catalogHref = location.pathname;
 const tab = ref('预览');
 const host = ref<HTMLElement>();
 const error = ref('');
+const previewStatus = ref('');
 const results = computed<Entry[]>(() => searchCatalog(entries, query.value, filters.value));
 const active = computed(() => entries.find(entry => entry.id === selected.value));
 const sourceFiles = ref<[string, string][]>([]);
@@ -102,6 +101,7 @@ watch([active, tab], async ([entry, mode], _, cleanup) => {
   let dispose: (() => void) | undefined;
   cleanup(() => { cancelled = true; dispose?.(); });
   error.value = '';
+  previewStatus.value = '';
   sourceFiles.value = [];
   loadingSource.value = false;
   if (!entry) return;
@@ -118,12 +118,18 @@ watch([active, tab], async ([entry, mode], _, cleanup) => {
     }
     return;
   }
+  if (entry.id === 'layered-texture-geo') previewStatus.value = '正在加载地图组件…';
   try {
     const mount = await modules[`../demos/${entry.path}/demo.js`]();
     await nextTick();
-    if (!cancelled && host.value) dispose = mount(host.value);
+    if (!cancelled && host.value) dispose = mount(host.value, message => {
+      if (!cancelled) previewStatus.value = message;
+    });
   } catch {
-    if (!cancelled) error.value = '预览加载失败，请重新选择案例。';
+    if (!cancelled) {
+      previewStatus.value = '';
+      error.value = '预览加载失败，请重新选择案例。';
+    }
   }
 }, { immediate: true, flush: 'post' });
 </script>
@@ -135,14 +141,12 @@ watch([active, tab], async ([entry, mode], _, cleanup) => {
       <div class="site-header">
         <h1><a :href="catalogHref">AI 图表案例库</a></h1>
         <nav aria-label="主导航">
-          <a :href="catalogHref" :aria-current="!showGuide && !showProjectIntro && !active ? 'page' : undefined">案例目录</a>
+          <a :href="catalogHref" :aria-current="!showGuide && !active ? 'page' : undefined">案例目录</a>
           <a href="?page=ai-guide" :aria-current="showGuide ? 'page' : undefined">Chart Reference MCP</a>
-          <a href="?page=project-intro" :aria-current="showProjectIntro ? 'page' : undefined">项目介绍</a>
         </nav>
       </div>
     </header>
     <AiGuide v-if="showGuide" />
-    <ProjectIntro v-else-if="showProjectIntro" />
     <template v-else>
     <section v-if="!active" class="catalog-filters" aria-label="按特性筛选">
       <div class="filter-toolbar">
@@ -175,7 +179,10 @@ watch([active, tab], async ([entry, mode], _, cleanup) => {
       <article v-if="active">
         <div class="details"><div class="meta">{{ active.version }}</div><h2>{{ active.title }}</h2><p class="summary">{{ active.summary }}</p><div class="tags"><span v-for="tag in active.tags" :key="tag">{{ tag }}</span></div></div>
         <div class="tabs" aria-label="案例内容"><button v-for="mode in ['预览', '源码']" :key="mode" :aria-pressed="tab === mode" @click="tab = mode">{{ mode }}</button></div>
-        <div v-if="tab === '预览'" ref="host" class="preview"></div>
+        <div v-if="tab === '预览'" style="position: relative">
+          <div ref="host" class="preview"></div>
+          <div v-if="previewStatus" role="status" style="position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none">{{ previewStatus }}</div>
+        </div>
         <p v-if="error" role="alert">{{ error }}</p>
         <p v-if="loadingSource" role="status">正在加载源码…</p>
         <div v-if="tab === '源码' && sourceFiles.length" class="source"><section v-for="[path, code] in sourceFiles" :key="path"><h3>{{ path.split('/').at(-1) }}</h3><pre><code>{{ code }}</code></pre></section></div>

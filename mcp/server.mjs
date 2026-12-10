@@ -6,7 +6,7 @@ import { searchCatalog } from '../scripts/catalog.mjs';
 const text = value => ({ type: 'text', text: JSON.stringify(value) });
 const readOnly = { readOnlyHint: true, openWorldHint: true };
 
-function createServer(site, encodeImage) {
+function createServer(site, encodeImage, publicSite) {
   const server = new McpServer({ name: 'ai-chart-catalog', version: '0.1.0' });
   async function loadEntries() {
     const response = await fetch(new URL('catalog.json', site), { signal: AbortSignal.timeout(8000) });
@@ -22,7 +22,7 @@ function createServer(site, encodeImage) {
     const entries = await loadEntries();
     const matches = searchCatalog(entries, feature).slice(0, limit);
     return { content: [text(matches.map(({ id, title, summary, features, detail }) => ({
-      id, title, summary, features, detailUrl: new URL(detail, site).href,
+      id, title, summary, features, detailUrl: new URL(detail, publicSite).href,
     })))] };
   });
 
@@ -36,8 +36,8 @@ function createServer(site, encodeImage) {
     const thumbnailUrl = entry.thumbnail ? new URL(entry.thumbnail, site).href : null;
     const content = [text({
       ...entry,
-      detailUrl: new URL(entry.detail, site).href,
-      thumbnailUrl,
+      detailUrl: new URL(entry.detail, publicSite).href,
+      thumbnailUrl: entry.thumbnail ? new URL(entry.thumbnail, publicSite).href : null,
       sourceUrl: `https://github.com/Liao123/AI-web-Compentent/tree/main/demos/${entry.path}`,
     })];
     if (thumbnailUrl) {
@@ -58,9 +58,9 @@ function createServer(site, encodeImage) {
   return server;
 }
 
-export async function handleMcp(request, site, endpointPath, encodeImage) {
+export async function handleMcp(request, site, endpointPath, encodeImage, publicSite = site) {
   if (new URL(request.url).pathname !== endpointPath) return new Response('Not found', { status: 404 });
-  const server = createServer(site, encodeImage);
+  const server = createServer(site, encodeImage, publicSite);
   const transport = new WebStandardStreamableHTTPServerTransport({ enableJsonResponse: true });
   try {
     await server.connect(transport);
@@ -69,9 +69,3 @@ export async function handleMcp(request, site, endpointPath, encodeImage) {
     await server.close();
   }
 }
-
-export default {
-  fetch(request, env) {
-    return handleMcp(request, env.CATALOG_SITE, '/mcp', bytes => bytes.toBase64());
-  },
-};

@@ -1,0 +1,48 @@
+name: Deploy to Tencent Cloud
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tencent-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Publish site and case index
+        env:
+          TENCENT_DEPLOY_KEY: ${{ secrets.TENCENT_DEPLOY_KEY }}
+        run: |
+          set -eu
+          umask 077
+          printf '%s\n' "$TENCENT_DEPLOY_KEY" > "$RUNNER_TEMP/tencent-key"
+          trap 'rm -f "$RUNNER_TEMP/tencent-key"' EXIT
+          printf '%s\n' '124.223.3.25 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIB19AM6z84nFyYCdTfbehiMZ2/1ENy7BDa+ZriwaQXD9' > "$RUNNER_TEMP/tencent-hosts"
+          export RSYNC_RSH="ssh -i $RUNNER_TEMP/tencent-key -o IdentitiesOnly=yes -o BatchMode=yes -o ConnectTimeout=15 -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$RUNNER_TEMP/tencent-hosts"
+          destination=chartdeploy@124.223.3.25:/var/www/chart-reference/
+          rsync -rlt --delay-updates --chmod=D755,F644 --exclude=/index.html dist/ "$destination"
+          rsync -lt --chmod=F644 dist/index.html "$destination"
+      - name: Verify public site and MCP
+        run: |
+          set -eu
+          site=http://124.223.3.25
+          curl -fsS --max-time 15 "$site/?release=$GITHUB_SHA" | cmp dist/index.html -
+          curl -fsS --max-time 15 "$site/catalog.json?release=$GITHUB_SHA" | cmp dist/catalog.json -
+          curl -fsS --max-time 15 "$site/api/mcp" \
+            -H 'Content-Type: application/json' -H 'Accept: application/json, text/event-stream' \
+            --data '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"search_cases","arguments":{"feature":"尖锥柱"}}}' \
+            | jq -e '.result.content[0].text | fromjson | any(.id == "pyramid-column")'
