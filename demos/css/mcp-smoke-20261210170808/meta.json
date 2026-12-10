@@ -1,0 +1,17 @@
+{
+  "title": "MCP submission smoke test",
+  "summary": "Temporary draft for production validation",
+  "version": "1.0",
+  "source": "MCP smoke test",
+  "tags": [
+    "test"
+  ],
+  "features": {
+    "type": [
+      "test"
+    ]
+  },
+  "id": "mcp-smoke-20261210170808",
+  "path": "css/mcp-smoke-20261210170808",
+  "kind": "CSS"
+}
