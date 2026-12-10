@@ -1,0 +1,17 @@
+{
+  "title": "MCP smoke test",
+  "summary": "Temporary validation of automatic publishing",
+  "version": "1.0",
+  "source": "MCP smoke test",
+  "tags": [
+    "smoke-test"
+  ],
+  "features": {
+    "type": [
+      "Smoke test"
+    ]
+  },
+  "id": "mcp-auto-smoke-20261210172357",
+  "path": "css/mcp-auto-smoke-20261210172357",
+  "kind": "CSS"
+}

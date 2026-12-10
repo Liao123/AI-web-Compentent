@@ -1,0 +1,1 @@
+export default function mount(host) { const label = document.createElement("p"); label.textContent = "MCP smoke test"; host.append(label); return () => label.remove(); }
