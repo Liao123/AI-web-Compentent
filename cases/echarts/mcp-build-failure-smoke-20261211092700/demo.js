@@ -1,0 +1,1 @@
+import { missing } from "package-that-does-not-exist-for-chart-test"; export default function mount(host) { host.textContent = missing; return () => {}; }
