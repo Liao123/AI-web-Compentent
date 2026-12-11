@@ -68,7 +68,7 @@ export async function submitCase(input, githubToken, entries, fetcher = fetch) {
   const commit = await call(`/git/commits/${base.object.sha}`);
   const existing = await call(`/git/trees/${commit.tree.sha}?recursive=1`);
   if (existing.truncated) throw new Error('无法完整检查案例目录。');
-  if (existing.tree.some(entry => /^demos\/[^/]+\/[^/]+$/.test(entry.path) && entry.path.endsWith(`/${id}`))) {
+  if (existing.tree.some(entry => /^cases\/[^/]+\/[^/]+$/.test(entry.path) && entry.path.endsWith(`/${id}`))) {
     throw new Error('案例 ID 已存在，请换一个。');
   }
   const changes = Object.entries(files).map(([name, content]) => ({ path: `cases/${path}/${name}`, mode: '100644', type: 'blob', content }));

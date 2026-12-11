@@ -15,7 +15,7 @@ export function previewResolver() {
     enforce: 'pre',
     async resolveId(source, importer) {
       if (!importer || !/^(?:@[^/]+\/)?[\w-]+(?:\/|$)/.test(source)) return;
-      const match = importer.replaceAll('\\', '/').match(/\/demos\/([^/]+\/[^/]+)\//);
+      const match = importer.replaceAll('\\', '/').match(/\/cases\/([^/]+\/[^/]+)\//);
       if (!match) return;
       const metadata = new URL(`../cases/${match[1]}/meta.json`, import.meta.url);
       if (!existsSync(metadata)) return;
