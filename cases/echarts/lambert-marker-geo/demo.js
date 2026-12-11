@@ -27,18 +27,47 @@ export default function mount(host, setStatus = () => {}) {
   const chart = echarts.init(stage.querySelector('.lambert-map__chart'));
   const card = stage.querySelector('.lambert-map__card');
   const close = card.querySelector('button');
-  close.onclick = () => { card.hidden = true; };
-  const observer = new ResizeObserver(() => chart.resize());
+  function closeCard() {
+    card.hidden = true;
+  }
+
+  function placeCard(event) {
+    const point = event?.event;
+    if (!point || !Number.isFinite(point.offsetX) || !Number.isFinite(point.offsetY)) return;
+    card.hidden = false;
+    const margin = 12;
+    const x = point.offsetX;
+    const y = point.offsetY;
+    const width = card.offsetWidth;
+    const height = card.offsetHeight;
+    const left = Math.max(width / 2 + margin, Math.min(x, stage.clientWidth - width / 2 - margin));
+    const top = y >= height + margin + 10 ? y : Math.min(stage.clientHeight - margin, y + height + margin);
+    card.style.left = `${left}px`;
+    card.style.top = `${top}px`;
+    card.dataset.placement = top < y ? 'above' : 'below';
+  }
+
+  close.onclick = event => {
+    event.stopPropagation();
+    closeCard();
+  };
+  const observer = new ResizeObserver(() => {
+    chart.resize();
+    closeCard();
+  });
   observer.observe(stage);
 
-  chart.on('click', ({ data }) => {
-    if (!data?.detail) return;
-    card.querySelector('h3').textContent = data.name;
-    card.querySelector('p').textContent = data.detail;
-    card.querySelector('small').textContent = `${data.region} · ${data.area} · 演示数据`;
-    card.hidden = false;
+  chart.on('click', params => {
+    if (!params.data?.detail) {
+      closeCard();
+      return;
+    }
+    card.querySelector('h3').textContent = params.data.name;
+    card.querySelector('p').textContent = params.data.detail;
+    card.querySelector('small').textContent = `${params.data.region} · ${params.data.area} · 演示数据`;
+    placeCard(params.event);
   });
-
+  chart.on('geo3DChangeCamera', closeCard);
   async function render() {
     const response = await fetch(boundaryUrl, { signal: controller.signal });
     if (!response.ok) throw new Error('Map boundary unavailable');
