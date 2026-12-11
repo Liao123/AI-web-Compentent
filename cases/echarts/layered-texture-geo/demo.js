@@ -1,7 +1,7 @@
 import { init, registerMap, use } from 'echarts/core';
 import { GeoComponent } from 'echarts/components';
 import { CanvasRenderer } from 'echarts/renderers';
-import boundary from './luxian.json?url';
+import boundary from '../../../shared/maps/luxian-demo.geojson?url';
 import textureUrl from './qp.png';
 import labelBackground from './selectBg.png';
 

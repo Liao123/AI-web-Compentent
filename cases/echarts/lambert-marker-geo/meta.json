@@ -1,0 +1,18 @@
+{
+  "id": "lambert-marker-geo",
+  "path": "echarts/lambert-marker-geo",
+  "previewProfile": "echarts-5-gl",
+  "kind": "ECharts",
+  "version": "ECharts 5.6 · ECharts GL 2.0",
+  "title": "Lambert 纹理 3D 地图 · 标记点击弹窗",
+  "summary": "用 geo3D 做有厚度的纹理地图，scatter3D 放置地点标记，点击查看静态详情。",
+  "source": "地图样式提取自叙永数采大屏，底图复用泸县示例边界，点位为演示数据。",
+  "tags": ["地图", "WebGL", "Lambert 纹理", "scatter3D", "标记弹窗"],
+  "aliases": ["3D 地图", "geo3D", "地图打点", "地图标记", "地图弹窗"],
+  "features": {
+    "type": ["地图"],
+    "shape": ["行政区划", "3D 厚度"],
+    "style": ["Lambert 纹理", "贴图标签"],
+    "interaction": ["旋转缩放", "标记点击弹窗"]
+  }
+}

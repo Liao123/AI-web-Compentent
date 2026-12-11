@@ -1,0 +1,98 @@
+import * as echarts from 'echarts';
+import 'echarts-gl';
+import boundaryUrl from '../../../shared/maps/luxian-demo.geojson?url';
+import terrain from './terrain.png';
+import labelBackground from './label.png';
+import './demo.css';
+
+const mapName = 'lambert-marker-geo';
+const sites = [
+  { region: '玉蟾街道', name: '智慧物流园', detail: '提供仓储和区域配送服务。', area: '120 亩' },
+  { region: '得胜镇', name: '科创产业园', detail: '面向小型研发团队提供办公和试验场地。', area: '80 亩' },
+  { region: '云龙镇', name: '智能制造园', detail: '设有标准厂房和共享生产配套。', area: '160 亩' },
+];
+
+export default function mount(host, setStatus = () => {}) {
+  const controller = new AbortController();
+  const stage = document.createElement('div');
+  stage.className = 'lambert-map';
+  stage.innerHTML = `
+    <div class="lambert-map__chart"></div>
+    <section class="lambert-map__card" aria-label="标记详情" hidden>
+      <button type="button" aria-label="关闭详情">×</button>
+      <h3></h3><p></p><small></small>
+    </section>
+  `;
+  host.append(stage);
+  const chart = echarts.init(stage.querySelector('.lambert-map__chart'));
+  const card = stage.querySelector('.lambert-map__card');
+  const close = card.querySelector('button');
+  close.onclick = () => { card.hidden = true; };
+  const observer = new ResizeObserver(() => chart.resize());
+  observer.observe(stage);
+
+  chart.on('click', ({ data }) => {
+    if (!data?.detail) return;
+    card.querySelector('h3').textContent = data.name;
+    card.querySelector('p').textContent = data.detail;
+    card.querySelector('small').textContent = `${data.region} · ${data.area} · 演示数据`;
+    card.hidden = false;
+  });
+
+  async function render() {
+    const response = await fetch(boundaryUrl, { signal: controller.signal });
+    if (!response.ok) throw new Error('Map boundary unavailable');
+    const boundary = await response.json();
+    if (controller.signal.aborted) return;
+    echarts.registerMap(mapName, boundary);
+    const centers = new Map(boundary.features.map(({ properties }) => [properties.name, properties.cp]));
+    chart.setOption({
+      geo3D: {
+        map: mapName,
+        silent: true,
+        shading: 'lambert',
+        lambertMaterial: { detailTexture: terrain },
+        boxWidth: 125,
+        boxHeight: 15,
+        regionHeight: 7,
+        // Keep the point sprites above the extruded surfaces.
+        regions: boundary.features.map(({ properties }) => ({ name: properties.name, height: 4 })),
+        itemStyle: { color: '#dbeeff', borderWidth: 1, borderColor: '#61a6ee' },
+        emphasis: { label: { show: false }, itemStyle: { color: '#87bdf4' } },
+        viewControl: { distance: 158, alpha: 65, beta: 0, minDistance: 85, maxDistance: 270 },
+      },
+      series: [{
+        id: 'sites',
+        type: 'scatter3D',
+        coordinateSystem: 'geo3D',
+        symbolSize: 15,
+        itemStyle: { color: '#50eaff', borderColor: '#fff', borderWidth: 1.5 },
+        label: {
+          show: true,
+          position: 'top',
+          distance: 7,
+          padding: [6, 12],
+          color: '#fff',
+          fontSize: 13,
+          backgroundColor: { image: labelBackground },
+          formatter: '{b}',
+        },
+        emphasis: { itemStyle: { color: '#ffda83' } },
+        data: sites.map(site => ({ ...site, value: [...centers.get(site.region), 0] })),
+      }],
+    });
+    setStatus('');
+  }
+
+  setStatus('正在加载 3D 地图…');
+  render().catch(() => {
+    if (!controller.signal.aborted) setStatus('3D 地图加载失败，请重新打开案例并检查浏览器的 WebGL 支持。');
+  });
+
+  return () => {
+    controller.abort();
+    observer.disconnect();
+    chart.dispose();
+    stage.remove();
+  };
+}

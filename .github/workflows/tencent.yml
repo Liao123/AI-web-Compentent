@@ -17,6 +17,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       base: ${{ steps.submission.outputs.base }}
+      case_path: ${{ steps.submission.outputs.case_path }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -36,6 +37,94 @@ jobs:
             echo "Submission conflicts with the current main branch. The formal catalog was not changed." >&2
             exit 1
           fi
+          case_meta=$(git diff --cached --name-only --diff-filter=A -- 'cases/*/*/meta.json')
+          if ! printf '%s\n' "$case_meta" | grep -Eq '^cases/[a-z0-9-]+/[a-z0-9-]+/meta\.json
+      - name: Install locked dependencies
+        run: npm ci --ignore-scripts
+      - name: Build and validate all cases
+        run: npm run build
+      - name: Generate submission thumbnail
+        if: startsWith(github.ref, 'refs/heads/case-submissions/')
+        env:
+          CASE_PATH: ${{ steps.submission.outputs.case_path }}
+        run: |
+          set -eu
+          npx --no-install playwright install --with-deps chromium
+          node scripts/capture-submission.mjs "$CASE_PATH"
+          npm run build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: chart-release
+          path: |
+            dist/
+            package-lock.json
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        if: startsWith(github.ref, 'refs/heads/case-submissions/')
+        with:
+          fetch-depth: 0
+      - uses: actions/download-artifact@v4
+        with:
+          name: chart-release
+          path: release
+      - name: Promote validated submission
+        if: startsWith(github.ref, 'refs/heads/case-submissions/')
+        env:
+          VALIDATED_BASE: ${{ needs.build.outputs.base }}
+          CASE_PATH: ${{ needs.build.outputs.case_path }}
+        run: |
+          set -eu
+          git fetch origin main
+          if [ "$(git rev-parse origin/main)" != "$VALIDATED_BASE" ]; then
+            echo "main changed after validation; refusing to overwrite it. The submission remains on its branch and can be retried." >&2
+            exit 1
+          fi
+          git switch --detach "$VALIDATED_BASE"
+          if ! git cherry-pick --no-commit "$GITHUB_SHA"; then
+            echo "Submission conflicts with main; nothing was published." >&2
+            exit 1
+          fi
+          cp release/package-lock.json package-lock.json
+          cp "release/dist/case-media/${CASE_PATH##*/}.png" "$CASE_PATH/thumbnail.png"
+          git add -- package-lock.json "$CASE_PATH/thumbnail.png"
+          if ! git diff --cached --quiet; then
+            git -c user.name='Chart Reference' -c user.email='actions@users.noreply.github.com' commit -m 'Publish validated chart case'
+          fi
+          git push origin HEAD:refs/heads/main
+      - name: Publish site and case index
+        env:
+          TENCENT_DEPLOY_KEY: ${{ secrets.TENCENT_DEPLOY_KEY }}
+        run: |
+          set -eu
+          umask 077
+          printf '%s\n' "$TENCENT_DEPLOY_KEY" > "$RUNNER_TEMP/tencent-key"
+          trap 'rm -f "$RUNNER_TEMP/tencent-key"' EXIT
+          printf '%s\n' '124.223.3.25 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIB19AM6z84nFyYCdTfbehiMZ2/1ENy7BDa+ZriwaQXD9' > "$RUNNER_TEMP/tencent-hosts"
+          export RSYNC_RSH="ssh -i $RUNNER_TEMP/tencent-key -o IdentitiesOnly=yes -o BatchMode=yes -o ConnectTimeout=15 -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$RUNNER_TEMP/tencent-hosts"
+          destination=chartdeploy@124.223.3.25:/var/www/chart-reference/
+          rsync -rlt --delay-updates --chmod=D755,F644 --exclude=/index.html release/dist/ "$destination"
+          rsync -lt --chmod=F644 release/dist/index.html "$destination"
+      - name: Verify public site and MCP
+        run: |
+          set -eu
+          site=http://124.223.3.25
+          curl -fsS --max-time 15 "$site/?release=$GITHUB_SHA" | cmp release/dist/index.html -
+          curl -fsS --max-time 15 "$site/catalog.json?release=$GITHUB_SHA" | cmp release/dist/catalog.json -
+          curl -fsS --max-time 15 "$site/api/mcp" \
+            -H 'Content-Type: application/json' -H 'Accept: application/json, text/event-stream' \
+            --data '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"search_cases","arguments":{"feature":"尖锥柱"}}}' \
+            | jq -e '.result.content[0].text | fromjson | any(.id == "pyramid-column")'
+ || [ "$(printf '%s\n' "$case_meta" | wc -l)" -ne 1 ]; then
+            echo "Expected exactly one new case metadata file." >&2
+            exit 1
+          fi
+          echo "case_path=${case_meta%/meta.json}" >> "$GITHUB_OUTPUT"
           npm install --package-lock-only --ignore-scripts
       - name: Install locked dependencies
         run: npm ci --ignore-scripts
