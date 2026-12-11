@@ -51,7 +51,7 @@ async function copyEndpoint() {
       <h3>能做什么</h3>
       <dl class="guide-capabilities">
         <div><dt>搜索图表特性</dt><dd>按尖锥柱、图例翻页等特性查找案例。</dd></div>
-        <div><dt>查看实现参考</dt><dd>获取案例缩略图、源码入口和预览依赖版本，参考当前设计稿所需的部分。</dd></div>
+        <div><dt>查看实现参考</dt><dd>获取案例缩略图、源码入口、案例类型和预览依赖版本，参考当前设计稿所需的部分。</dd></div>
       </dl>
       <p class="guide-example">接入后试一句「查一下尖锥柱怎么画」。</p>
     </section>
