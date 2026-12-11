@@ -32,10 +32,15 @@ jobs:
           set -eu
           git switch --detach origin/main
           echo "base=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
-          git cherry-pick --no-commit "$GITHUB_SHA"
+          if ! git cherry-pick --no-commit "$GITHUB_SHA"; then
+            echo "Submission conflicts with the current main branch. The formal catalog was not changed." >&2
+            exit 1
+          fi
           npm install --package-lock-only --ignore-scripts
-      - run: npm ci --ignore-scripts
-      - run: npm run build
+      - name: Install locked dependencies
+        run: npm ci --ignore-scripts
+      - name: Build and validate all cases
+        run: npm run build
       - uses: actions/upload-artifact@v4
         with:
           name: chart-release
@@ -64,9 +69,15 @@ jobs:
         run: |
           set -eu
           git fetch origin main
-          test "$(git rev-parse origin/main)" = "$VALIDATED_BASE"
+          if [ "$(git rev-parse origin/main)" != "$VALIDATED_BASE" ]; then
+            echo "main changed after validation; refusing to overwrite it. The submission remains on its branch and can be retried." >&2
+            exit 1
+          fi
           git switch --detach "$VALIDATED_BASE"
-          git cherry-pick --no-commit "$GITHUB_SHA"
+          if ! git cherry-pick --no-commit "$GITHUB_SHA"; then
+            echo "Submission conflicts with main; nothing was published." >&2
+            exit 1
+          fi
           cp release/package-lock.json package-lock.json
           git add -- package-lock.json
           if ! git diff --cached --quiet; then

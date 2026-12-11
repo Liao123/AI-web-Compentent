@@ -88,7 +88,9 @@ export async function submitCase(input, githubToken, entries, fetcher = fetch) {
   return {
     id,
     commitUrl: `https://github.com/Liao123/AI-web-Compentent/commit/${proposed.sha}`,
-    status: 'queued',
+    status: 'building',
+    message: '案例尚未进入正式目录。GitHub Actions 构建成功后才会自动发布；失败时检查 workflowUrl 中的构建日志，修复后可使用相同 ID 重新投稿。',
+    branchUrl: `https://github.com/Liao123/AI-web-Compentent/tree/${encodeURIComponent(branch)}`,
     workflowUrl: `https://github.com/Liao123/AI-web-Compentent/actions/workflows/tencent.yml?query=branch%3A${encodeURIComponent(branch)}`,
   };
 }

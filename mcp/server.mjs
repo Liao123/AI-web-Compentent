@@ -59,7 +59,7 @@ function createServer(site, encodeImage, publicSite, submission) {
   });
   if (submission) {
     server.registerTool('submit_case', {
-      description: '提交单个图表特性案例，可声明 npm 依赖的精确版本，构建通过后自动发布。demo.js 默认导出 mount(host)，可选样式通过 import "./style.css" 引用。',
+      description: '提交单个图表特性案例，可声明 npm 依赖的精确版本；先在独立投稿分支构建，只有构建通过才进入正式目录。失败会保留投稿分支并返回 Actions 日志链接，可修复后用相同 ID 重试。demo.js 默认导出 mount(host)，可选样式通过 import "./style.css" 引用。',
       inputSchema: submissionSchema,
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
     }, async input => {
