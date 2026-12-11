@@ -1,0 +1,1 @@
+import * as echarts from "echarts"; export default function mount(host) { const chart = echarts.init(host); chart.setOption({title:{text:"Retry succeeded",textStyle:{color:"#fff"}},xAxis:{type:"category",data:["A","B"]},yAxis:{},series:[{type:"bar",data:[2,4]}]}); return () => chart.dispose(); }
