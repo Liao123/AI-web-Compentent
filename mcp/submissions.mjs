@@ -71,7 +71,7 @@ export async function submitCase(input, githubToken, entries, fetcher = fetch) {
   if (existing.tree.some(entry => /^demos\/[^/]+\/[^/]+$/.test(entry.path) && entry.path.endsWith(`/${id}`))) {
     throw new Error('案例 ID 已存在，请换一个。');
   }
-  const changes = Object.entries(files).map(([name, content]) => ({ path: `demos/${path}/${name}`, mode: '100644', type: 'blob', content }));
+  const changes = Object.entries(files).map(([name, content]) => ({ path: `cases/${path}/${name}`, mode: '100644', type: 'blob', content }));
   const manifestPath = `previews/${previewProfile}/package.json`;
   if (manifest && !existing.tree.some(entry => entry.path === manifestPath)) {
     changes.push({ path: manifestPath, mode: '100644', type: 'blob', content: JSON.stringify(manifest, null, 2) + '\n' });

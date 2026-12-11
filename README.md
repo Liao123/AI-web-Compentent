@@ -1,6 +1,6 @@
 # AI 图表案例库
 
-供 AI 和开发者按单个图表特性查找实现方法的案例库。启动后可从顶部导航打开「Chart Reference MCP」 (`?page=ai-guide`)。预览站和命令行共用 `demos/` 下的 `meta.json`。
+供 AI 和开发者按单个图表特性查找实现方法的案例库。启动后可从顶部导航打开「Chart Reference MCP」 (`?page=ai-guide`)。预览站和命令行共用 `cases/` 下的 `meta.json`。
 
 ```sh
 npm ci

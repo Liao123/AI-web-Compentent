@@ -5,9 +5,9 @@ import { getFacets, groups, searchCatalog } from '../scripts/catalog.mjs';
 
 type Entry = { id: string; title: string; kind: string; tags: string[]; summary: string; version: string; source: string; path: string; previewProfile?: string };
 type Preview = (host: HTMLElement, setStatus?: (message: string) => void) => () => void;
-const metadata = import.meta.glob<Entry>('../demos/*/*/meta.json', { eager: true, import: 'default' });
-const modules = import.meta.glob<Preview>('../demos/*/*/demo.js', { import: 'default' });
-const sources = import.meta.glob<string>('../demos/*/*/{demo.js,*.css}', { query: '?raw', import: 'default' });
+const metadata = import.meta.glob<Entry>('../cases/*/*/meta.json', { eager: true, import: 'default' });
+const modules = import.meta.glob<Preview>('../cases/*/*/demo.js', { import: 'default' });
+const sources = import.meta.glob<string>('../cases/*/*/{demo.js,*.css}', { query: '?raw', import: 'default' });
 const profiles = import.meta.glob<{ dependencies: Record<string, string> }>('../previews/*/package.json', { eager: true, import: 'default' });
 function runtimeLabel(entry: Entry) {
   const profile = entry.previewProfile ?? (entry.path.startsWith('css/') ? 'css' : 'echarts-5');
@@ -36,7 +36,7 @@ function reset() {
   filters.value = {};
   query.value = '';
 }
-const thumbnails = import.meta.glob<string>('../demos/*/*/thumbnail.png', { eager: true, import: 'default', query: '?url' });
+const thumbnails = import.meta.glob<string>('../cases/*/*/thumbnail.png', { eager: true, import: 'default', query: '?url' });
 const params = new URLSearchParams(location.search);
 const capture = params.get('capture');
 const embedded = params.get('preview');
@@ -116,7 +116,7 @@ watch([active, tab], async ([entry, mode], _, cleanup) => {
   if (mode === '源码') {
     loadingSource.value = true;
     try {
-      const files = Object.entries(sources).filter(([path]) => path.startsWith(`../demos/${entry.path}/`));
+      const files = Object.entries(sources).filter(([path]) => path.startsWith(`../cases/${entry.path}/`));
       const loaded = await Promise.all(files.map(async ([path, load]): Promise<[string, string]> => [path, await load()]));
       if (!cancelled) sourceFiles.value = loaded;
     } catch {
@@ -129,7 +129,7 @@ watch([active, tab], async ([entry, mode], _, cleanup) => {
   if (!capture && !embedded) return;
   if (entry.id === 'layered-texture-geo') previewStatus.value = '正在加载地图组件…';
   try {
-    const mount = await modules[`../demos/${entry.path}/demo.js`]();
+    const mount = await modules[`../cases/${entry.path}/demo.js`]();
     await nextTick();
     if (!cancelled && host.value) dispose = mount(host.value, message => {
       if (!cancelled) previewStatus.value = message;
@@ -176,7 +176,7 @@ watch([active, tab], async ([entry, mode], _, cleanup) => {
       <h2 class="results-title">案例目录 <small>{{ results.length }} 个</small></h2>
       <div class="case-grid">
         <a v-for="entry in results" :key="entry.id" class="case-card" :href="demoHref(entry.id)" @click="openDemo($event, entry.id)">
-          <img v-if="thumbnails[`../demos/${entry.path}/thumbnail.png`]" :src="thumbnails[`../demos/${entry.path}/thumbnail.png`]" alt="" loading="lazy" width="640" height="400">
+          <img v-if="thumbnails[`../cases/${entry.path}/thumbnail.png`]" :src="thumbnails[`../cases/${entry.path}/thumbnail.png`]" alt="" loading="lazy" width="640" height="400">
           <span v-else class="case-placeholder">暂无缩略图</span>
           <strong>{{ entry.title }}</strong>
           <span class="case-tags">{{ entry.tags.slice(0, 3).join(' · ') }}</span>

@@ -40,7 +40,7 @@ function createServer(site, encodeImage, publicSite, submission) {
       ...entry,
       detailUrl: new URL(entry.detail, publicSite).href,
       thumbnailUrl: entry.thumbnail ? new URL(entry.thumbnail, publicSite).href : null,
-      sourceUrl: `https://github.com/Liao123/AI-web-Compentent/tree/main/demos/${entry.path}`,
+      sourceUrl: `https://github.com/Liao123/AI-web-Compentent/tree/main/cases/${entry.path}`,
     })];
     if (thumbnailUrl) {
       try {

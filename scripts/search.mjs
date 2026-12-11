@@ -2,7 +2,7 @@ import { access, readdir, readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { getFacets, searchCatalog } from './catalog.mjs';
 
-const root = new URL('../demos/', import.meta.url);
+const root = new URL('../cases/', import.meta.url);
 const files = (await readdir(root, { recursive: true })).filter(path => path.endsWith('meta.json')).sort();
 const catalog = await Promise.all(files.map(async path => {
   const file = new URL(path.replaceAll('\\', '/'), root);

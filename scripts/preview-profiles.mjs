@@ -17,7 +17,7 @@ export function previewResolver() {
       if (!importer || !/^(?:@[^/]+\/)?[\w-]+(?:\/|$)/.test(source)) return;
       const match = importer.replaceAll('\\', '/').match(/\/demos\/([^/]+\/[^/]+)\//);
       if (!match) return;
-      const metadata = new URL(`../demos/${match[1]}/meta.json`, import.meta.url);
+      const metadata = new URL(`../cases/${match[1]}/meta.json`, import.meta.url);
       if (!existsSync(metadata)) return;
       const profile = previewProfile(JSON.parse(readFileSync(metadata, 'utf8').replace(/^\uFEFF/, '')));
       const manifest = new URL(`../previews/${profile}/package.json`, import.meta.url);
